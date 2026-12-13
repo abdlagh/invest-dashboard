@@ -1,0 +1,615 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مقارنة الشهادة والشقة</title>
+<meta name="claude:search" content="لوحة تفاعلية بالعربي بتقارن بين شهادة بنكية بعائد ثابت وشقة بالتقسيط. كل رقم قابل للتعديل (المقدم، القسط، العائد، زيادة سعر الشقة، الإيجار، التضخم) والنتائج والرسوم والجداول بتتحدث فورًا. شبه حاسبة استثمار عقار ضد ادخار بنكي، بتصميم هندسي أزرق على الموبايل.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#EEF2F6; --surface:#FFFFFF; --surface2:#F4F7FA; --ink:#0B2545; --muted:#54657A; --line:#CBD5DF;
+  --head:#0B2545; --head-ink:#FFFFFF; --head-muted:#B7CBDF;
+  --teal:#0F7B8A; --teal-soft:#E3F3F5;
+  --steel:#34495E; --steel-soft:#E8EDF2;
+  --amber:#C8741A; --amber-soft:#FCF0E0;
+  --violet:#7A3E9D; --violet-soft:#F0E7F6;
+  --good:#17784E; --bad:#B3261E;
+  --warn-bg:#FFF4D6; --warn-line:#D9A400;
+  --grid:rgba(255,255,255,.07);
+  --font:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C141D; --surface:#14212E; --surface2:#1A2A3A; --ink:#E8EFF6; --muted:#9CB0C4; --line:#2B3E51;
+    --head:#08111B; --head-ink:#FFFFFF; --head-muted:#9FB6CC;
+    --teal:#46C1D1; --teal-soft:#12323A; --steel:#9FB6CC; --steel-soft:#1D2D3D;
+    --amber:#F2A25B; --amber-soft:#3A2A17; --violet:#C79BE3; --violet-soft:#2D1E3A;
+    --good:#52CD90; --bad:#FF8A80; --warn-bg:#3A3112; --warn-line:#C99A00; --grid:rgba(255,255,255,.05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C141D; --surface:#14212E; --surface2:#1A2A3A; --ink:#E8EFF6; --muted:#9CB0C4; --line:#2B3E51;
+  --head:#08111B; --head-ink:#FFFFFF; --head-muted:#9FB6CC;
+  --teal:#46C1D1; --teal-soft:#12323A; --steel:#9FB6CC; --steel-soft:#1D2D3D;
+  --amber:#F2A25B; --amber-soft:#3A2A17; --violet:#C79BE3; --violet-soft:#2D1E3A;
+  --good:#52CD90; --bad:#FF8A80; --warn-bg:#3A3112; --warn-line:#C99A00; --grid:rgba(255,255,255,.05);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;direction:rtl;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--head)}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--head);color:var(--head-ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.top-in{max-width:880px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand b{font-size:18px;font-weight:700}
+.brand span{font-size:13px;color:var(--head-muted)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.mini div{border:1px solid rgba(255,255,255,.25);padding:4px 8px;min-width:0}
+.mini small{display:block;font-size:11.5px;color:var(--head-muted);line-height:1.3}
+.mini strong{font-size:15px;font-weight:700;display:block;overflow-wrap:anywhere}
+.mini .pos{color:#6BE0A6}.mini .neg{color:#FF9A91}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--head-muted);padding:8px 12px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--amber)}
+
+/* layout */
+.wrap{max-width:880px;margin:0 auto;padding-top:16px;padding-bottom:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.panel{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;min-width:0}
+.card>h3,.band{margin:0;padding:8px 14px;font-size:16px;font-weight:700;color:#fff;background:var(--steel);border-radius:3px 3px 0 0}
+.card>h3.t{background:var(--teal)}.card>h3.a{background:var(--amber)}.card>h3.v{background:var(--violet)}.card>h3.n2{background:var(--head)}
+:root[data-theme="dark"] .card>h3,:root[data-theme="dark"] .band{color:#06121C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card>h3,:root:not([data-theme="light"]) .band{color:#06121C}}
+.card .body{padding:12px 14px;min-width:0}
+.sec-t{font-size:19px;font-weight:700;margin:6px 0 0;display:flex;align-items:center;gap:10px}
+.sec-t::after{content:"";flex:1;height:2px;background:var(--ink);opacity:.25}
+.note{font-size:13px;color:var(--muted)}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--surface2);padding:2px 10px;font-size:13px;border-radius:3px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-line);padding:8px 12px;font-size:13.5px;border-radius:3px}
+
+/* inputs */
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:13.5px;font-weight:600}
+.inp{display:flex;align-items:stretch;border:1.5px solid var(--line);background:var(--surface);border-radius:3px;min-width:0}
+.inp:focus-within{border-color:var(--teal)}
+.inp input{flex:1;min-width:0;border:0;background:transparent;padding:9px 10px;font-size:16px;font-weight:600;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.inp input:disabled{opacity:.5}
+.inp input:focus{outline:none}
+.inp .u{padding:0 10px;display:flex;align-items:center;font-size:13px;color:var(--muted);background:var(--surface2);border-inline-start:1.5px solid var(--line);white-space:nowrap}
+.fld .h{font-size:12.5px;color:var(--muted)}
+.sw{display:flex;align-items:center;gap:10px;padding:6px 0;min-width:0}
+.sw input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.sw label{font-size:14px;font-weight:600}
+.sw .h{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--ink);background:var(--surface);padding:8px 14px;border-radius:3px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#fff}
+:root[data-theme="dark"] .btn[aria-pressed="true"]{color:#06121C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn[aria-pressed="true"]{color:#06121C}}
+
+/* results */
+.verdict{background:var(--head);color:#fff;padding:16px;border-radius:4px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.verdict .big{font-size:22px;font-weight:700;line-height:1.4}
+.verdict .big .n{color:#FFD08A}
+.verdict p{margin:6px 0 0;font-size:14px;color:var(--head-muted)}
+.verdict p b{color:#fff}
+dl.kv{margin:0;display:grid;grid-template-columns:1fr auto;gap:0}
+dl.kv dt,dl.kv dd{margin:0;padding:7px 0;border-bottom:1px dashed var(--line)}
+dl.kv dt{font-size:14px;color:var(--muted)}
+dl.kv dd{font-weight:700;font-size:15.5px;text-align:left}
+dl.kv dt.b,dl.kv dd.b{border-bottom:0}
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;vertical-align:middle}
+th{background:var(--steel);color:#fff;font-size:13px;font-weight:600;line-height:1.35}
+:root[data-theme="dark"] th{color:#06121C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) th{color:#06121C}}
+td.item,th.item{text-align:right}
+td.item{background:var(--surface2);font-weight:600}
+td{font-weight:600}
+td small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+tr.hl td{background:var(--warn-bg)}
+.tbl-in{width:78px;border:1.5px solid var(--line);background:var(--surface);padding:5px 6px;text-align:center;font-weight:700;direction:ltr;border-radius:3px;font-size:15px}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:14px}
+.bar-row .lab{font-size:14px;font-weight:600;margin-bottom:4px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}
+.bar .tr{flex:1;background:var(--surface2);height:22px;min-width:0;border-radius:2px;overflow:hidden}
+.bar .fill{height:100%;display:block}
+.bar .v{min-width:92px;font-size:13px;font-weight:700;text-align:left}
+.bar .k{width:52px;font-size:12px;color:var(--muted)}
+.f-paid{background:#97A7B6}.f-cert{background:var(--teal)}.f-eq{background:var(--steel)}.f-apt{background:var(--amber)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--font)}
+.l-apt{stroke:var(--amber)}.l-eq{stroke:var(--steel)}.l-cert{stroke:var(--teal)}.l-paid{stroke:var(--muted);stroke-dasharray:6 4}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{stroke:var(--ink);stroke-width:1.5}
+.chart .ln{fill:none;stroke-width:3;stroke-linejoin:round}
+.chart .cur{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3;opacity:.6}
+.lg{display:flex;flex-wrap:wrap;gap:6px}
+.lg .btn{display:flex;align-items:center;gap:6px}
+.lg i{width:14px;height:14px;display:inline-block;border:1px solid var(--ink)}
+.lg .btn[aria-pressed="true"]{background:var(--surface2);border-color:var(--ink);color:var(--ink);font-weight:700}
+.lg .btn[aria-pressed="false"]{opacity:.5}
+.chart .ln{stroke-width:4}
+input[type=range]{width:100%;accent-color:var(--amber);direction:ltr}
+.exp p,.exp li{font-size:14.5px;margin:6px 0}
+.exp ul{padding-inline-start:20px;margin:6px 0}
+.exp h4{margin:14px 0 4px;font-size:16px}
+.exp a{color:var(--teal);overflow-wrap:anywhere}
+textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);background:var(--surface);padding:8px;font-size:13px;direction:rtl}
+@media (prefers-reduced-motion: no-preference){.panel{animation:fade .2s ease}}
+@keyframes fade{from{opacity:.5}to{opacity:1}}
+</style>
+
+<div id="app" dir="rtl" lang="ar">
+<header class="top"><div class="top-in">
+  <div class="brand"><b>شهادة بنكية VS شقة</b><span id="hz"></span></div>
+  <div class="mini" id="mini"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="الأقسام">
+    <button role="tab" data-tab="inputs">المدخلات</button>
+    <button role="tab" data-tab="results">النتائج</button>
+    <button role="tab" data-tab="charts">الرسوم</button>
+    <button role="tab" data-tab="tables">الجداول</button>
+    <button role="tab" data-tab="explain">الشرح</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel" id="tab-inputs" role="tabpanel" hidden>
+  <p class="note" style="margin:0">غيّر أي رقم والنتائج بتتحدث فورًا. الأرقام الحالية هي اللي اتفقنا عليها. الخانة الفاضية في الحقول اللي مكتوب عليها "تلقائي" بتتحسب لوحدها.</p>
+  <div id="form" class="panel"></div>
+  <div class="btns">
+    <button class="btn pri" id="goRes">شوف النتائج</button>
+    <button class="btn" id="reset">رجّع الأرقام الأصلية</button>
+  </div>
+</section>
+
+<section class="panel" id="tab-results" role="tabpanel" hidden>
+  <div id="verdict"></div>
+  <div class="card"><div class="body">
+    <div class="note" style="margin-bottom:8px">جرّب زيادة سنوية تانية لسعر الشقة:</div>
+    <div class="btns" id="growthChips"></div>
+  </div></div>
+  <h2 class="sec-t">الحالات التلاتة</h2>
+  <div class="grid3" id="cases"></div>
+  <h2 class="sec-t">الفرق: الشقة − الشهادات</h2>
+  <div class="card"><div class="tw" id="diffTbl"></div></div>
+  <h2 class="sec-t">التضخم</h2>
+  <div id="inflBox"></div>
+  <h2 class="sec-t">الإيجار</h2>
+  <div id="rentBox"></div>
+  <h2 class="sec-t">لو الزيادة السنوية غير كده</h2>
+  <div class="card"><div class="tw">
+    <table id="sensTbl"><thead><tr><th>زيادة السعر<br>كل سنة</th><th>سعر الشقة<br>في الآخر</th><th>ربح الشقة</th><th>الفرق عن<br>ربح الشهادات</th><th>الربح الحقيقي<br>بعد التضخم</th></tr></thead><tbody id="sensBody"></tbody></table>
+  </div></div>
+  <p class="note" id="sensNote" style="margin:0"></p>
+  <div class="card"><div class="body">
+    <div class="btns"><button class="btn" id="copyBtn">انسخ ملخص الأرقام</button></div>
+    <textarea class="cp" id="copyArea" readonly hidden></textarea>
+  </div></div>
+</section>
+
+<section class="panel" id="tab-charts" role="tabpanel" hidden>
+  <h2 class="sec-t" style="margin-top:0">المدفوع والقيمة في الآخر</h2>
+  <div class="card"><div class="body bars" id="bars"></div></div>
+  <h2 class="sec-t">الفلوس شهر بشهر</h2>
+  <div class="card"><div class="body">
+    <div class="lg" id="legend"></div>
+    <div class="chart" id="line" style="margin-top:10px"></div>
+    <div class="note" style="margin-top:6px">اسحب المؤشر عشان تشوف الأرقام في أي شهر:</div>
+    <input type="range" id="slider" min="0" max="36" value="36" aria-label="الشهر">
+    <div id="readout" style="margin-top:8px"></div>
+  </div></div>
+</section>
+
+<section class="panel" id="tab-tables" role="tabpanel" hidden>
+  <h2 class="sec-t" style="margin-top:0">حركة الشهادات</h2>
+  <div class="btns" id="schedPick">
+    <button class="btn sm" data-s="cert" aria-pressed="false">الشهادة لوحدها</button>
+    <button class="btn sm" data-s="eq" aria-pressed="true">الشهادات بنفس المدفوع</button>
+  </div>
+  <div class="card"><div class="tw" id="schedTbl"></div></div>
+  <p class="note" style="margin:0" id="schedNote"></p>
+  <h2 class="sec-t">دفعات الشقة</h2>
+  <div class="card"><div class="tw" id="aptTbl"></div></div>
+  <h2 class="sec-t">ملخص كل سنة</h2>
+  <div class="card"><div class="tw" id="yearTbl"></div></div>
+</section>
+
+<section class="panel exp" id="tab-explain" role="tabpanel" hidden>
+  <div class="card"><div class="body" id="explain"></div></div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+'use strict';
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+
+/* ---------- defaults ---------- */
+const DEF={
+  horizonYears:3, certAmount:1200000, certRate:18.75, certTax:0,
+  reinvestOn:true, reinvestEvery:3, newTerm:12, renew:false,
+  down:1200000, inst:160000, instEvery:3, instCount:null,
+  handover:380000, handoverMonth:null,
+  growth:25, priceAuto:true, priceCustom:3500000,
+  rent:15000, rentStart:null, rentGrowth:0, sellCost:0,
+  infl:14, sens:[5,8,10,15,20,25,30]
+};
+const GROUPS=[
+ {title:'الشهادة',cls:'t',fields:[
+  {k:'certAmount',l:'مبلغ الشهادة (لوحدها)',u:'جنيه',t:'money'},
+  {k:'certRate',l:'العائد السنوي (بيتصرف شهريًا)',u:'%',t:'num',min:0,max:100},
+  {k:'horizonYears',l:'مدة المقارنة',u:'سنة',t:'int',min:1,max:15},
+  {k:'certTax',l:'ضريبة على العائد',u:'%',t:'num',min:0,max:100,h:'0 يعني بدون ضرائب'}]},
+ {title:'إعادة استثمار العوائد',cls:'t',fields:[
+  {k:'reinvestOn',l:'أعيد استثمار العوائد',t:'bool',h:'لو مقفول: العوائد بتفضل كاش بدون عائد'},
+  {k:'reinvestEvery',l:'كل كام شهر',u:'شهر',t:'int',min:1,max:60},
+  {k:'newTerm',l:'مدة الشهادة الجديدة',u:'شهر',t:'int',min:1,max:120},
+  {k:'renew',l:'الشهادات اللي بتخلص تتجدد',t:'bool',h:'لو مقفول: فلوسها بتفضل كاش بدون عائد'}]},
+ {title:'الشقة',cls:'a',fields:[
+  {k:'down',l:'المقدم',u:'جنيه',t:'money'},
+  {k:'inst',l:'قيمة القسط',u:'جنيه',t:'money'},
+  {k:'instEvery',l:'القسط كل',u:'شهر',t:'int',min:1,max:24},
+  {k:'instCount',l:'عدد الأقساط',u:'قسط',t:'int',min:0,max:400,nullable:true,ph:'ct'},
+  {k:'handover',l:'استلام وتشطيب',u:'جنيه',t:'money'},
+  {k:'handoverMonth',l:'شهر دفع الاستلام والتشطيب',u:'شهر',t:'int',min:0,max:400,nullable:true,ph:'hm'},
+  {k:'growth',l:'زيادة سعر الشقة كل سنة',u:'%',t:'num',min:-50,max:300},
+  {k:'priceAuto',l:'سعر الشقة النهارده = إجمالي اللي هتدفعه',t:'bool',h:'الزيادة السنوية بتتحسب على سعر الشقة النهارده'},
+  {k:'priceCustom',l:'سعر الشقة النهارده (لو مش تلقائي)',u:'جنيه',t:'money'}]},
+ {title:'الإيجار والبيع',cls:'a',fields:[
+  {k:'rent',l:'الإيجار الشهري',u:'جنيه',t:'money'},
+  {k:'rentStart',l:'الإيجار يبدأ بعد شهر',u:'شهر',t:'int',min:0,max:400,nullable:true,ph:'rs',h:'الفاضي = بعد الاستلام'},
+  {k:'rentGrowth',l:'زيادة الإيجار كل سنة',u:'%',t:'num',min:0,max:100},
+  {k:'sellCost',l:'مصاريف البيع والتسجيل',u:'%',t:'num',min:0,max:50,h:'بتتخصم من سعر الشقة في الآخر'}]},
+ {title:'التضخم',cls:'v',fields:[
+  {k:'infl',l:'التضخم السنوي',u:'%',t:'num',min:0,max:200,h:'آخر رقم رسمي للمدن: 14.3% (نوفمبر 2026)'}]}
+];
+const FMAP={};GROUPS.forEach(g=>g.fields.forEach(f=>FMAP[f.k]=f));
+const KEY='cert-vs-apt-v1';
+let S=clone(DEF);
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);Object.keys(DEF).forEach(k=>{if(k in o&&typeof o[k]===typeof DEF[k]||(k in o&&o[k]===null))S[k]=o[k]});if(Array.isArray(o.sens)&&o.sens.length===7)S.sens=o.sens.map(Number)}}catch(e){}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const fmt=x=>{if(x==null||!isFinite(x))return'—';const r=Math.round(x);return(r<0?'−':'')+Math.abs(r).toLocaleString('en-US')};
+const sgn=x=>{const r=Math.round(x);return r===0?'0':(r>0?'+':'−')+Math.abs(r).toLocaleString('en-US')};
+const pc=(x,d)=>x==null||!isFinite(x)?'—':(x*100).toFixed(d==null?1:d)+'%';
+const n=(s,c)=>'<bdi class="n'+(c?' '+c:'')+'">'+s+'</bdi>';
+const cl=x=>Math.round(x)>=0?'pos':'neg';
+function parseNum(v){if(v==null)return NaN;let s=String(v).trim();if(!s)return NaN;
+  s=s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٫/g,'.').replace(/[٬,،\s]/g,'').replace('−','-');
+  const x=Number(s);return isFinite(x)?x:NaN}
+
+/* ---------- engine ---------- */
+function runBank(P,H,initial,contrib,hoAmt,hoMonth){
+  const rm=P.certRate/1200,net=1-P.certTax/100;
+  let certs=[{p:initial,o:0,t:H,main:true}],idle=0,buf=0,ho=0;
+  const wealth=[initial],rows=[];
+  for(let m=1;m<=H;m++){
+    for(const c of certs){if(c.o<m&&m<=c.o+c.t)buf+=c.p*rm*net}
+    const keep=[];
+    for(const c of certs){if(!c.main&&c.o+c.t===m){if(P.renew)buf+=c.p;else idle+=c.p}else keep.push(c)}
+    certs=keep;
+    if(hoAmt&&m===hoMonth)ho+=hoAmt;
+    const add=contrib[m]||0;
+    let created=0;
+    if(P.reinvestOn&&P.reinvestEvery>0&&m%P.reinvestEvery===0){created=buf+add;buf=0;if(created>0)certs.push({p:created,o:m,t:P.newTerm})}
+    else if(add>0){created=add;certs.push({p:add,o:m,t:P.newTerm})}
+    const pr=sum(certs.map(c=>c.p));
+    wealth.push(pr+idle+buf+ho);
+    if(created>0||(P.reinvestOn&&P.reinvestEvery>0&&m%P.reinvestEvery===0))rows.push({m:m,add:created,pr:pr,cash:idle+buf+ho})
+  }
+  return{V:wealth[H],wealth:wealth,rows:rows}
+}
+function irrAnnual(cf){
+  const f=x=>cf.reduce((s,c)=>s+c[1]/Math.pow(1+x,c[0]),0);
+  let lo=-0.5,hi=1,flo=f(lo),fhi=f(hi);
+  if(!(flo*fhi<0))return null;
+  for(let i=0;i<200;i++){const mid=(lo+hi)/2,fm=f(mid);if(flo*fm<=0){hi=mid;fhi=fm}else{lo=mid;flo=fm}}
+  return Math.pow(1+(lo+hi)/2,12)-1
+}
+function calc(P){
+  const H=P.horizonYears*12,g=P.growth/100,sell=P.sellCost/100;
+  const d=m=>Math.pow(1+P.infl/100,m/12);
+  const N=P.instCount==null?Math.floor(H/P.instEvery):P.instCount;
+  const hm=P.handoverMonth==null?H:P.handoverMonth;
+  const rs=P.rentStart==null?hm:P.rentStart;
+  const pays=[];
+  if(P.down>0)pays.push({m:0,a:P.down,l:'المقدم',k:'down'});
+  for(let i=1;i<=N;i++)pays.push({m:P.instEvery*i,a:P.inst,l:'قسط '+i,k:'inst'});
+  if(P.handover>0)pays.push({m:hm,a:P.handover,l:'استلام وتشطيب',k:'ho'});
+  pays.sort((a,b)=>a.m-b.m);
+  const inH=pays.filter(p=>p.m<=H),outH=pays.filter(p=>p.m>H);
+  const totalAll=sum(pays.map(p=>p.a)),paid=sum(inH.map(p=>p.a));
+  const P0=P.priceAuto?totalAll:P.priceCustom;
+  const paidCum=[];for(let m=0;m<=H;m++)paidCum.push(sum(inH.filter(p=>p.m<=m).map(p=>p.a)));
+  // rent
+  const rentCum=[0];let rc=0;
+  for(let m=1;m<=H;m++){if(m>rs){rc+=P.rent*Math.pow(1+P.rentGrowth/100,Math.floor((m-rs-1)/12))}rentCum.push(rc)}
+  const aptVal=m=>P0*Math.pow(1+g,m/12)*(1-sell);
+  const aptW=[];for(let m=0;m<=H;m++)aptW.push(aptVal(m)+rentCum[m]);
+  const aptFinal=gg=>P0*Math.pow(1+gg,H/12)*(1-sell)+rentCum[H];
+  const pvCost=sum(inH.map(p=>p.a/d(p.m)));
+  const contrib={};let hoAmt=0;
+  inH.forEach(p=>{if(p.m>0&&p.k==='inst')contrib[p.m]=(contrib[p.m]||0)+p.a;if(p.k==='ho')hoAmt+=p.a});
+  const cert=runBank(P,H,P.certAmount,{},0,0);
+  const eq=runBank(P,H,P.down,contrib,hoAmt,hm);
+  const mk=(paidX,V,flows,pvc,extra)=>({paid:paidX,V:V,profit:V-paidX,roi:paidX>0?(V-paidX)/paidX:null,irr:irrAnnual(flows.concat([[H,V]])),real:V/d(H)-pvc,pv:pvc});
+  const c1=mk(P.certAmount,cert.V,[[0,-P.certAmount]],P.certAmount);
+  c1.wealth=cert.wealth;c1.rows=cert.rows;
+  const flowsPay=inH.map(p=>[p.m,-p.a]);
+  const c2=mk(paid,eq.V,flowsPay,pvCost);c2.wealth=eq.wealth;c2.rows=eq.rows;
+  const c3=mk(paid,aptW[H],flowsPay,pvCost);c3.wealth=aptW;
+  // break-even growth
+  const bis=(fn,target)=>{let lo=-0.5,hi=1.5;if(fn(lo)>target)return{t:'low'};if(fn(hi)<target)return{t:'high'};
+    for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(fn(mid)<target)lo=mid;else hi=mid}return{t:'ok',v:(lo+hi)/2}};
+  const be=bis(aptFinal,eq.V);
+  const beReal=bis(aptFinal,pvCost*d(H));
+  return{S:P,H:H,N:N,hm:hm,rs:rs,pays:pays,inH:inH,outH:outH,totalAll:totalAll,paid:paid,P0:P0,paidCum:paidCum,rentCum:rentCum,aptVal:aptVal,aptFinal:aptFinal,
+    cert:c1,eq:c2,apt:c3,be:be,beReal:beReal,d:d,pvCost:pvCost,cumInfl:d(H)-1}
+}
+
+/* ---------- inputs UI ---------- */
+function buildForm(){
+  const f=$('form');f.innerHTML='';
+  GROUPS.forEach(g=>{
+    const c=document.createElement('div');c.className='card';
+    let h='<h3 class="'+g.cls+'">'+g.title+'</h3><div class="body"><div class="grid2">';
+    g.fields.forEach(x=>{
+      if(x.t==='bool'){
+        h+='<div class="sw"><input type="checkbox" id="f_'+x.k+'" data-k="'+x.k+'"><label for="f_'+x.k+'">'+x.l+(x.h?'<span class="h">'+x.h+'</span>':'')+'</label></div>'
+      }else{
+        h+='<div class="fld"><label for="f_'+x.k+'">'+x.l+'</label><div class="inp"><input id="f_'+x.k+'" data-k="'+x.k+'" type="text" inputmode="decimal" autocomplete="off"><span class="u">'+x.u+'</span></div>'+(x.h?'<span class="h">'+x.h+'</span>':'')+'</div>'
+      }
+    });
+    c.innerHTML=h+'</div></div>';f.appendChild(c)
+  });
+  fillInputs()
+}
+function fillInputs(){
+  GROUPS.forEach(g=>g.fields.forEach(x=>{
+    const el=$('f_'+x.k);if(!el)return;
+    if(x.t==='bool')el.checked=!!S[x.k];
+    else if(S[x.k]==null)el.value='';
+    else el.value=x.t==='money'?Math.round(S[x.k]).toLocaleString('en-US'):String(S[x.k]);
+  }));
+  syncDisabled()
+}
+function syncDisabled(){$('f_priceCustom').disabled=!!S.priceAuto}
+$('form').addEventListener('input',e=>{
+  const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;const f=FMAP[k];
+  if(f.t==='bool'){S[k]=el.checked;if(k==='priceAuto')syncDisabled()}
+  else{
+    const x=parseNum(el.value);
+    if(isNaN(x)){if(el.value.trim()===''&&f.nullable)S[k]=null;else if(el.value.trim()!==''&&!/^[-.٫]?$/.test(el.value.trim())){/* ignore invalid */}}
+    else{let v=x;if(f.t==='int')v=Math.round(v);if(f.min!=null)v=Math.max(f.min,v);if(f.max!=null)v=Math.min(f.max,v);S[k]=v}
+  }
+  schedule()
+});
+$('form').addEventListener('focusout',e=>{
+  const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;const f=FMAP[k];
+  if(f.t==='bool')return;
+  if(S[k]==null)el.value='';else el.value=f.t==='money'?Math.round(S[k]).toLocaleString('en-US'):String(S[k])
+});
+$('reset').addEventListener('click',()=>{S=clone(DEF);fillInputs();buildSens();schedule()});
+$('goRes').addEventListener('click',()=>go('results'));
+
+/* ---------- tabs ---------- */
+const TABS=['inputs','results','charts','tables','explain'];
+function go(t){
+  if(TABS.indexOf(t)<0)t='results';
+  TABS.forEach(x=>{$('tab-'+x).hidden=(x!==t)});
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));
+  try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}
+  window.scrollTo(0,0)
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- render ---------- */
+let M=null,sched='eq';const vis={apt:true,eq:true,paid:true,cert:false};let raf=0;
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update()})}
+function update(){
+  M=calc(S);
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  $('hz').innerHTML='مدة المقارنة '+n(S.horizonYears)+' سنين';
+  $('mini').innerHTML=[['الشهادة لوحدها',M.cert.profit],['الشهادات بنفس المدفوع',M.eq.profit],['الشقة',M.apt.profit]]
+    .map(a=>'<div><small>'+a[0]+' (ربح)</small><strong class="'+cl(a[1])+'">'+n(sgn(a[1]))+'</strong></div>').join('');
+  $('f_instCount').placeholder='تلقائي ('+M.N+')';
+  $('f_handoverMonth').placeholder='آخر المدة ('+M.H+')';
+  $('f_rentStart').placeholder='بعد الاستلام ('+M.hm+')';
+  renderVerdict();renderCases();renderDiff();renderInfl();renderRent();renderSens();renderBars();renderLegend();renderLine();renderTables();renderExplain()
+}
+function beText(b){if(b.t==='ok')return n((b.v*100).toFixed(1)+'%');return b.t==='low'?'أي زيادة':'أكتر من 150%'}
+function renderVerdict(){
+  const diff=M.apt.profit-M.eq.profit,g=S.growth;
+  let h='<div class="verdict"><div class="big">'+(diff>=0?'الشقة أحسن بحوالي ':'الشهادات أحسن بحوالي ')+n(fmt(Math.abs(diff)))+' جنيه</div>';
+  h+='<p>مقارنة عادلة: نفس المدفوع ('+n(fmt(M.paid))+') في الاتنين. ربح الشقة '+n(sgn(M.apt.profit))+' وربح الشهادات '+n(sgn(M.eq.profit))+'.</p>';
+  h+='<p>الشقة بتتعادل مع الشهادات لو سعرها زاد <b>'+beText(M.be)+'</b> كل سنة (إنت حاطط <b>'+n(g+'%')+'</b>).</p></div>';
+  if(g>20)h+='<div class="warn" style="margin-top:10px">الزيادة اللي حاطها ('+n(g+'%')+' كل سنة) أعلى من توقعات الخبراء لسنة 2026 (حوالي 8% إلى 20%). جرّب 15% و8% من الأزرار تحت.</div>';
+  if(M.outH.length)h+='<div class="warn" style="margin-top:10px">فيه '+n(M.outH.length)+' دفعة بعد مدة المقارنة ('+n(fmt(sum(M.outH.map(p=>p.a))))+' جنيه) مش محسوبة في المدفوع.</div>';
+  $('verdict').innerHTML=h;
+  const ch=[5,8,10,15,20,25,30];
+  $('growthChips').innerHTML=ch.map(v=>'<button class="btn sm" data-g="'+v+'" aria-pressed="'+(Math.abs(S.growth-v)<1e-9)+'">'+n(v+'%')+'</button>').join('')
+}
+$('growthChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.growth=Number(b.dataset.g);$('f_growth').value=String(S.growth);schedule()});
+function caseCard(title,cls,c,sub){
+  const rows=[['هتكون دفعت',n(fmt(c.paid))],['القيمة في الآخر',n(fmt(c.V))],['صافي الربح','<span class="'+cl(c.profit)+'">'+n(sgn(c.profit))+'</span>'],
+    ['نسبة الربح من المدفوع',n(pc(c.roi))],['العائد السنوي الفعلي',n(pc(c.irr))],['الربح الحقيقي بعد التضخم','<span class="'+cl(c.real)+'">'+n(sgn(c.real))+'</span>']];
+  return '<div class="card"><h3 class="'+cls+'">'+title+'</h3><div class="body"><div class="note" style="margin-bottom:4px">'+sub+'</div><dl class="kv">'+
+    rows.map((r,i)=>'<dt'+(i===rows.length-1?' class="b"':'')+'>'+r[0]+'</dt><dd'+(i===rows.length-1?' class="b"':'')+'>'+r[1]+'</dd>').join('')+'</dl></div></div>'
+}
+function renderCases(){
+  $('cases').innerHTML=caseCard('الشهادة لوحدها','t',M.cert,'فلوس الشهادة بس، مفيش دفعات تانية')+
+    caseCard('الشهادات بنفس المدفوع','n2',M.eq,'نفس دفعات الشقة اتحطت في شهادات')+
+    caseCard('الشقة','a',M.apt,'سعرها بيزيد '+S.growth+'% كل سنة'+(S.rent>0?' + الإيجار':''))
+}
+function renderDiff(){
+  const a=M.apt,e=M.eq,c=M.cert;
+  const row=(l,x,y,z,fmtf)=>'<tr><td class="item">'+l+'</td><td>'+fmtf(x)+'</td><td>'+fmtf(y)+'</td><td>'+fmtf(z)+'</td></tr>';
+  const dl=(x)=>n(sgn(x),cl(x)),pl=x=>n(fmt(x));
+  $('diffTbl').innerHTML='<table><thead><tr><th class="item">البند</th><th>الشقة</th><th>الشهادات<br>بنفس المدفوع</th><th>الفرق<br>الشقة − الشهادات</th></tr></thead><tbody>'+
+    '<tr><td class="item">المدفوع</td><td>'+pl(a.paid)+'</td><td>'+pl(e.paid)+'</td><td>'+n(sgn(a.paid-e.paid))+'</td></tr>'+
+    '<tr><td class="item">القيمة في الآخر</td><td>'+pl(a.V)+'</td><td>'+pl(e.V)+'</td><td>'+dl(a.V-e.V)+'</td></tr>'+
+    '<tr><td class="item">صافي الربح</td><td>'+pl(a.profit)+'</td><td>'+pl(e.profit)+'</td><td>'+dl(a.profit-e.profit)+'</td></tr>'+
+    '<tr><td class="item">نسبة الربح</td><td>'+n(pc(a.roi))+'</td><td>'+n(pc(e.roi))+'</td><td>'+(a.roi==null||e.roi==null?'—':n((a.roi-e.roi>=0?'+':'−')+Math.abs((a.roi-e.roi)*100).toFixed(1)+' نقطة',cl(a.roi-e.roi)))+'</td></tr>'+
+    '<tr><td class="item">العائد السنوي الفعلي</td><td>'+n(pc(a.irr))+'</td><td>'+n(pc(e.irr))+'</td><td>'+(a.irr==null||e.irr==null?'—':n((a.irr-e.irr>=0?'+':'−')+Math.abs((a.irr-e.irr)*100).toFixed(1)+' نقطة',cl(a.irr-e.irr)))+'</td></tr>'+
+    '<tr><td class="item">الربح الحقيقي</td><td>'+n(sgn(a.real),cl(a.real))+'</td><td>'+n(sgn(e.real),cl(e.real))+'</td><td>'+dl(a.real-e.real)+'</td></tr>'+
+    '</tbody></table>'
+}
+function renderInfl(){
+  const r=S.certRate/100,i=S.infl/100,real=(1+r)/(1+i)-1;
+  $('inflBox').innerHTML='<div class="card"><div class="body"><p style="margin:0 0 8px">التضخم '+n(S.infl+'%')+' في السنة يعني الأسعار تزيد حوالي <b>'+n(pc(M.cumInfl))+'</b> في '+n(S.horizonYears)+' سنين. كل دفعة وكل قبض بيتحول لقيمته النهارده بقسمته على التضخم لحد موعده.</p><dl class="kv">'+
+    '<dt>عائد الشهادة فوق التضخم (تقريبًا)</dt><dd><span class="'+cl(real)+'">'+n((real>=0?'+':'−')+Math.abs(real*100).toFixed(1)+'%')+'</span></dd>'+
+    '<dt>الربح الحقيقي: الشهادة لوحدها</dt><dd><span class="'+cl(M.cert.real)+'">'+n(sgn(M.cert.real))+'</span></dd>'+
+    '<dt>الربح الحقيقي: الشهادات بنفس المدفوع</dt><dd><span class="'+cl(M.eq.real)+'">'+n(sgn(M.eq.real))+'</span></dd>'+
+    '<dt>الربح الحقيقي: الشقة</dt><dd><span class="'+cl(M.apt.real)+'">'+n(sgn(M.apt.real))+'</span></dd>'+
+    '<dt class="b">زيادة سعر الشقة اللازمة عشان ما تخسرش قيمتها الحقيقية</dt><dd class="b">'+beText(M.beReal)+'</dd></dl></div></div>'
+}
+function renderRent(){
+  const y=S.rent*12,V=M.apt.V;
+  $('rentBox').innerHTML='<div class="card"><div class="body"><dl class="kv">'+
+    '<dt>الإيجار في السنة</dt><dd>'+n(fmt(y))+'</dd>'+
+    '<dt>الإيجار في السنة ÷ سعر الشقة في الآخر</dt><dd>'+n(pc(V>0?y/(M.aptVal(M.H)):null))+'</dd>'+
+    '<dt>الإيجار في السنة ÷ إجمالي المدفوع</dt><dd>'+n(pc(M.paid>0?y/M.paid:null))+'</dd>'+
+    '<dt>عائد الشهادة للمقارنة (سنويًا)</dt><dd>'+n(S.certRate+'%')+'</dd>'+
+    '<dt class="b">إيجار داخل مدة المقارنة</dt><dd class="b">'+n(fmt(M.rentCum[M.H]))+'</dd></dl>'+
+    '<p class="note" style="margin:8px 0 0">الإيجار بيبدأ بعد الشهر '+n(M.rs)+'. لو الاستلام آخر المدة مفيش إيجار داخلها. غيّر "الإيجار يبدأ بعد شهر" في المدخلات عشان تشوف الأثر، وكل سنة إيجار بتضيف '+n(fmt(y))+'.</p></div></div>'
+}
+function buildSens(){
+  $('sensBody').innerHTML=S.sens.map((v,i)=>'<tr id="sr'+i+'"><td><input class="tbl-in" type="text" inputmode="decimal" data-i="'+i+'" value="'+v+'" aria-label="نسبة الزيادة"><small>%</small></td><td class="c1"></td><td class="c2"></td><td class="c3"></td><td class="c4"></td></tr>').join('')
+}
+$('sensBody').addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset.i;if(i==null)return;const x=parseNum(el.value);if(!isNaN(x)){S.sens[+i]=Math.max(-50,Math.min(300,x));schedule()}});
+function renderSens(){
+  S.sens.forEach((v,i)=>{
+    const V=M.aptFinal(v/100),p=V-M.paid,df=p-M.eq.profit,re=V/M.d(M.H)-M.pvCost,tr=$('sr'+i);if(!tr)return;
+    tr.className=Math.abs(v-S.growth)<1e-9?'hl':'';
+    tr.querySelector('.c1').innerHTML=n(fmt(V));tr.querySelector('.c2').innerHTML=n(fmt(p));
+    tr.querySelector('.c3').innerHTML=n(sgn(df),cl(df));tr.querySelector('.c4').innerHTML=n(sgn(re),cl(re))
+  });
+  $('sensNote').innerHTML='الأخضر = الشقة أحسن من الشهادات (بنفس المدفوع، ربحها '+n(fmt(M.eq.profit))+'). تقدر تغيّر أي نسبة في العمود الأول. الصف الأصفر هو الزيادة اللي في المدخلات.'
+}
+function renderBars(){
+  const items=[['الشهادة لوحدها',M.cert,'f-cert'],['الشهادات بنفس المدفوع',M.eq,'f-eq'],['الشقة',M.apt,'f-apt']];
+  const mx=Math.max.apply(null,items.map(x=>Math.max(x[1].paid,x[1].V,1)));
+  $('bars').innerHTML=items.map(it=>{const c=it[1];
+    return '<div class="bar-row"><div class="lab">'+it[0]+'</div>'+
+      '<div class="bar"><span class="k">دفعت</span><span class="tr"><span class="fill f-paid" style="width:'+Math.max(0,c.paid/mx*100)+'%"></span></span><span class="v">'+n(fmt(c.paid))+'</span></div>'+
+      '<div class="bar"><span class="k">القيمة</span><span class="tr"><span class="fill '+it[2]+'" style="width:'+Math.max(0,c.V/mx*100)+'%"></span></span><span class="v">'+n(fmt(c.V))+'</span></div></div>'}).join('')
+}
+const SER=[['apt','الشقة (قيمتها + الإيجار)','var(--amber)'],['eq','الشهادات بنفس المدفوع','var(--steel)'],['paid','المدفوع في الشقة','var(--muted)'],['cert','الشهادة لوحدها','var(--teal)']];
+function renderLegend(){
+  $('legend').innerHTML=SER.map(s=>'<button class="btn sm" data-v="'+s[0]+'" aria-pressed="'+vis[s[0]]+'"><i style="background:'+s[2]+'"></i>'+s[1]+'</button>').join('')
+}
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vis[b.dataset.v]=!vis[b.dataset.v];renderLegend();renderLine()});
+$('slider').addEventListener('input',()=>renderLine());
+function dataOf(id){return id==='apt'?M.apt.wealth:id==='eq'?M.eq.wealth:id==='paid'?M.paidCum:M.cert.wealth}
+function renderLine(){
+  if(!M)return;
+  const H=M.H;const sl=$('slider');sl.max=H;if(+sl.value>H)sl.value=H;const cur=+sl.value;
+  const W=640,HT=320,L=64,R=14,T=26,B=34;
+  const ids=SER.filter(s=>vis[s[0]]).map(s=>s[0]);
+  let mx=1;ids.forEach(id=>dataOf(id).forEach(v=>{if(v>mx)mx=v}));
+  const rough=mx/4,pw=Math.pow(10,Math.floor(Math.log10(rough)));let step=pw;[1,2,2.5,5,10].some(k=>{step=k*pw;return step>=rough});
+  const ymax=step*Math.ceil(mx/step),unit=ymax>=1e6?1e6:1e3;
+  const X=m=>L+(W-L-R)*m/H,Y=v=>T+(HT-T-B)*(1-v/ymax);
+  let s='<svg viewBox="0 0 '+W+' '+HT+'" role="img" aria-label="رسم يوضح قيمة الشقة والشهادات والمدفوع شهر بشهر">';
+  for(let v=0;v<=ymax+1e-6;v+=step){const y=Y(v);s+='<line class="'+(v===0?'ax':'gl')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+6)+'" font-size="20" text-anchor="end">'+(v/unit).toLocaleString('en-US',{maximumFractionDigits:2})+'</text>'}
+  s+='<text x="'+(L-6)+'" y="16" font-size="18" text-anchor="end">'+(unit===1e6?'مليون':'ألف')+'</text>';
+  const yrs=H/12,stepY=yrs>8?2:1;
+  for(let y=0;y<=yrs;y+=stepY){s+='<text x="'+X(y*12)+'" y="'+(HT-8)+'" font-size="20" text-anchor="middle">'+y+'</text>'}
+  ids.forEach(id=>{const dd=dataOf(id);let p='';for(let m=0;m<=H;m++)p+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(dd[m]).toFixed(1);
+    s+='<path class="ln l-'+id+'" d="'+p+'"/>'});
+  s+='<line class="cur" x1="'+X(cur)+'" x2="'+X(cur)+'" y1="'+T+'" y2="'+(HT-B)+'"/>';
+  ids.forEach(id=>{s+='<circle cx="'+X(cur)+'" cy="'+Y(dataOf(id)[cur])+'" r="4.5" style="fill:'+SER.filter(q=>q[0]===id)[0][2]+'"/>'});
+  s+='</svg><div class="note" style="text-align:center">السنين</div>';
+  $('line').innerHTML=s;
+  const yy=Math.floor(cur/12),mm=cur%12;
+  $('readout').innerHTML='<div class="note" style="margin-bottom:4px">عند '+(cur===0?'البداية':'سنة '+n(yy)+' وشهر '+n(mm)+' (شهر '+n(cur)+')')+'</div><dl class="kv">'+
+    '<dt>الشقة: قيمتها بعد المصاريف</dt><dd>'+n(fmt(M.aptVal(cur)))+'</dd>'+
+    '<dt>الشقة: إيجار متراكم</dt><dd>'+n(fmt(M.rentCum[cur]))+'</dd>'+
+    '<dt>الشقة: المدفوع لحد الشهر ده</dt><dd>'+n(fmt(M.paidCum[cur]))+'</dd>'+
+    '<dt>الشهادات بنفس المدفوع: القيمة</dt><dd>'+n(fmt(M.eq.wealth[cur]))+'</dd>'+
+    '<dt class="b">الشهادة لوحدها: القيمة</dt><dd class="b">'+n(fmt(M.cert.wealth[cur]))+'</dd></dl>'
+}
+$('schedPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sched=b.dataset.s;document.querySelectorAll('#schedPick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===sched?'true':'false'));renderTables()});
+function renderTables(){
+  const c=sched==='cert'?M.cert:M.eq;
+  $('schedTbl').innerHTML='<table><thead><tr><th>آخر الشهر</th><th>شهادة جديدة</th><th>أصل الشهادات<br>الشغالة</th><th>كاش<br>بدون عائد</th><th>الإجمالي</th></tr></thead><tbody>'+
+    c.rows.map(r=>'<tr><td class="item">الشهر '+n(r.m)+'</td><td>'+n(fmt(r.add))+'</td><td>'+n(fmt(r.pr))+'</td><td>'+n(fmt(r.cash))+'</td><td>'+n(fmt(r.pr+r.cash))+'</td></tr>').join('')+'</tbody></table>';
+  $('schedNote').innerHTML=c.rows.length?'الشهادة الجديدة = عوائد الفترة'+(sched==='eq'?' + دفعات الشقة اللي اتحطت في الشهادات':'')+'. أصل الشهادات بيشمل الشهادة الأولى.':'مفيش شهادات جديدة بالإعدادات دي (إعادة الاستثمار مقفولة).';
+  $('aptTbl').innerHTML='<table><thead><tr><th>الشهر</th><th>البند</th><th>المبلغ</th><th>المدفوع<br>التراكمي</th></tr></thead><tbody>'+
+    (function(){let cum=0;return M.pays.map(p=>{const inside=p.m<=M.H;if(inside)cum+=p.a;return '<tr'+(inside?'':' class="hl"')+'><td class="item">'+n(p.m)+'</td><td>'+p.l+(inside?'':'<small>بعد مدة المقارنة</small>')+'</td><td>'+n(fmt(p.a))+'</td><td>'+(inside?n(fmt(cum)):'—')+'</td></tr>'}).join('')})()+
+    '<tr><td class="item" colspan="2">الإجمالي</td><td colspan="2"><b>'+n(fmt(M.totalAll))+'</b></td></tr></tbody></table>';
+  let y='<table><thead><tr><th>السنة</th><th>الشقة<br>المدفوع</th><th>الشقة<br>القيمة + إيجار</th><th>الشهادات بنفس<br>المدفوع: القيمة</th><th>الشهادة<br>لوحدها: القيمة</th></tr></thead><tbody>';
+  for(let k=1;k<=S.horizonYears;k++){const m=12*k;y+='<tr><td class="item">نهاية '+n(k)+'</td><td>'+n(fmt(M.paidCum[m]))+'</td><td>'+n(fmt(M.apt.wealth[m]))+'</td><td>'+n(fmt(M.eq.wealth[m]))+'</td><td>'+n(fmt(M.cert.wealth[m]))+'</td></tr>'}
+  $('yearTbl').innerHTML=y+'</tbody></table>'
+}
+function renderExplain(){
+  const rm=S.certRate/1200,C=S.certAmount;
+  const g=S.growth;
+  const rules=S.reinvestOn?('كل '+n(S.reinvestEvery)+' شهور بتجمع العوائد اللي اتصرفت وتعمل بيها شهادة جديدة لمدة '+n(S.newTerm)+' شهر بنفس العائد'+(S.renew?'. الشهادات اللي بتخلص بتتجدد.':'. الشهادات اللي بتخلص مش بتتجدد: فلوسها بتفضل كاش بدون عائد.')):'العوائد بتفضل كاش بدون إعادة استثمار.';
+  $('explain').innerHTML=
+  '<h4 style="margin-top:0">الشهادة لوحدها</h4><ul>'+
+  '<li>عائد الشهر = '+n(fmt(C)+' × '+S.certRate+'% ÷ 12')+' = '+n(fmt(C*rm*(1-S.certTax/100)))+(S.certTax>0?' بعد الضريبة':'')+'.</li>'+
+  '<li>'+rules+'</li>'+
+  '<li>القيمة في الآخر = أصل الشهادات الشغالة + الكاش = '+n(fmt(M.cert.V))+'، يعني الربح '+n(sgn(M.cert.profit))+'.</li></ul>'+
+  '<h4>الشقة</h4><ul>'+
+  '<li>إجمالي المدفوع = مقدم '+n(fmt(S.down))+' + '+n(M.N)+' قسط × '+n(fmt(S.inst))+' + استلام وتشطيب '+n(fmt(S.handover))+' = '+n(fmt(M.totalAll))+'.</li>'+
+  '<li>سعر الشقة النهارده '+(S.priceAuto?'(تلقائي = إجمالي المدفوع)':'(اللي كتبته)')+' = '+n(fmt(M.P0))+'.</li>'+
+  '<li>بعد '+n(S.horizonYears)+' سنين بزيادة '+n(g+'%')+' كل سنة: '+n(fmt(M.P0)+' × (1 + '+g+'%)^'+S.horizonYears)+' = '+n(fmt(M.P0*Math.pow(1+g/100,S.horizonYears)))+(S.sellCost>0?' قبل مصاريف البيع.':'.')+'</li>'+
+  (M.rentCum[M.H]>0?'<li>الإيجار داخل المدة = '+n(fmt(M.rentCum[M.H]))+' بيتضاف لقيمة الشقة.</li>':'<li>الإيجار بيبدأ بعد الشهر '+n(M.rs)+' فمفيش إيجار داخل المدة.</li>')+
+  '<li>صافي الربح = '+n(fmt(M.apt.V))+' − '+n(fmt(M.apt.paid))+' = '+n(sgn(M.apt.profit))+'.</li></ul>'+
+  '<h4>الشهادات بنفس المدفوع</h4><ul>'+
+  '<li>بنفترض إنك لو ما اشتريتش الشقة هتحط نفس الدفعات في شهادات: المقدم '+n(fmt(S.down))+' في الأول، وكل قسط في ميعاده، والاستلام والتشطيب بيفضل كاش.</li>'+
+  '<li>كده المدفوع في الاتنين واحد ('+n(fmt(M.paid))+') وتقدر تقارن الأرباح مباشرة.</li>'+
+  '<li>القيمة في الآخر = '+n(fmt(M.eq.V))+'.</li></ul>'+
+  '<h4>مصطلحات</h4><ul>'+
+  '<li><b>العائد السنوي الفعلي</b>: العائد السنوي الحقيقي على فلوسك مع مراعاة توقيت كل دفعة وكل قبض.</li>'+
+  '<li><b>الربح الحقيقي</b>: الربح بعد تحويل كل دفعة وكل قبض لقيمته النهارده بقسمته على التضخم ('+n(S.infl+'%')+' سنويًا).</li>'+
+  '<li><b>نقطة التعادل</b>: الزيادة السنوية في سعر الشقة اللي بتخلّي ربحها يساوي ربح الشهادات بنفس المدفوع.</li></ul>'+
+  '<h4>مصادر الأرقام المرجعية</h4><ul>'+
+  '<li>التضخم السنوي للمدن المصرية 14.3% في نوفمبر 2026: <a href="https://www.egypttoday.com/Article/3/151063/Egypt%E2%80%99s-annual-urban-inflation-accelerates-to-14-3-in-November" target="_blank" rel="noopener">EgyptToday</a></li>'+
+  '<li>توقعات أسعار العقارات 2026 (من 8% إلى 20% تقريبًا): <a href="https://www.masrawy.com/news/realestate-news/details/2026/1/10/2922946/" target="_blank" rel="noopener">مصراوي</a></li>'+
+  '<li>JLL: زيادات الأسعار الأخيرة محدودة (3% إلى 5.5%): <a href="https://www.alarabiya.net/aswaq/special-stories/2026/05/04/jll-%D9%84%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D8%B5%D8%AD%D9%8A%D8%A9-%D8%B1%D8%BA%D9%85-%D8%A7%D9%84%D8%B6%D8%BA%D9%88%D8%B7-%D9%88%D8%B2%D9%8A%D8%A7%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%A7%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D8%AD%D8%AF%D9%88%D8%AF%D8%A9" target="_blank" rel="noopener">العربية</a></li></ul>'+
+  '<h4>لم يُحسب</h4><p class="note">تغير سعر الفايدة، رسوم الصيانة السنوية، وأي تأخير في التسليم. التوقعات مش ضمانات، وده تحليل حسابي مش استشارة مالية.</p>'
+}
+$('copyBtn').addEventListener('click',()=>{
+  const t='مقارنة شهادة وشقة ('+S.horizonYears+' سنين)\n'+
+   'الشهادة لوحدها: دفعت '+fmt(M.cert.paid)+' | القيمة '+fmt(M.cert.V)+' | الربح '+sgn(M.cert.profit)+'\n'+
+   'الشهادات بنفس المدفوع: دفعت '+fmt(M.eq.paid)+' | القيمة '+fmt(M.eq.V)+' | الربح '+sgn(M.eq.profit)+'\n'+
+   'الشقة (زيادة '+S.growth+'% سنويًا): دفعت '+fmt(M.apt.paid)+' | القيمة '+fmt(M.apt.V)+' | الربح '+sgn(M.apt.profit)+'\n'+
+   'التضخم '+S.infl+'% | الربح الحقيقي: الشهادات '+sgn(M.eq.real)+' | الشقة '+sgn(M.apt.real);
+  const ta=$('copyArea');ta.value=t;ta.hidden=false;ta.focus();ta.select();
+  try{navigator.clipboard.writeText(t).then(()=>{$('copyBtn').textContent='اتنسخ'},()=>{})}catch(e){}
+});
+
+/* ---------- start ---------- */
+buildForm();buildSens();update();
+go(location.hash.slice(1)||'results');
+})();
+</script>
