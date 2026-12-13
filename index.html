@@ -1,9 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مقارنة الشهادة والشقة</title>
-<meta name="claude:search" content="لوحة تفاعلية بالعربي بتقارن بين شهادة بنكية بعائد ثابت وشقة بالتقسيط. كل رقم قابل للتعديل (المقدم، القسط، العائد، زيادة سعر الشقة، الإيجار، التضخم) والنتائج والرسوم والجداول بتتحدث فورًا. شبه حاسبة استثمار عقار ضد ادخار بنكي، بتصميم هندسي أزرق على الموبايل.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>حاسبة الشهادات والشقة</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
 :root{
@@ -218,7 +216,7 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 
 <div id="app" dir="rtl" lang="ar">
 <header class="top"><div class="top-in">
-  <div class="brand"><b>شهادة بنكية VS شقة</b><span class="release" id="calc-release" data-version="4">نسخة ٤ · لوحة الحسابات</span></div>
+  <div class="brand"><b>حاسبة الشهادات والشقة</b><span class="release" id="calc-release" data-version="5">نسخة ٥ · لوحة الحسابات</span></div>
   <div class="mini" id="mini"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="الأقسام">
     <button role="tab" data-tab="dashboard">الداشبورد</button>
@@ -232,12 +230,12 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 <main class="wrap">
 
 <section class="panel" id="tab-inputs" role="tabpanel" hidden>
-  <p class="note" style="margin:0">غيّر أي رقم والنتائج بتتحدث فورًا. الخانة الفاضية في الحقول اللي مكتوب عليها "تلقائي" بتتحسب لوحدها.</p>
+  <p class="note" style="margin:0">غيّر أي رقم والنتائج بتتحدث فورًا. كل شهادة بتتحسب حسب مدتها، والشقة حسب جدول دفعاتها وموعد البيع لو حددته.</p>
   <div class="card plan-box" id="certificate-plan">
     <h3 class="t" id="plan-input-heading" tabindex="-1">الشهادات بتاعتك</h3>
     <div class="body">
       <div class="btns plan-quick-actions"><button class="btn pri" id="plan-add" type="button">+ إضافة شهادة جديدة</button><button class="btn" id="plan-to-results" type="button">شوف خطة الاستلام والسيولة</button></div>
-      <p class="note plan-note">ضيف شهادات بمبالغ ومدد مختلفة، أو استخدم استحقاق شهادة لربط واحدة تانية. أي شهادة بياناتها كاملة بتدخل في النتائج والرسوم والجداول. بياناتك بتفضل على المتصفح ده.</p>
+      <p class="note plan-note">ضيف شهادات بمبالغ ومدد مختلفة، أو اختار تستثمر إيه من شهادة سابقة لربط واحدة تانية. أي شهادة بياناتها كاملة بتدخل في النتائج والرسوم والجداول. بياناتك بتفضل على المتصفح ده.</p>
       <p id="plan-action" class="note" role="status"></p>
       <div class="plan-stack" id="plan-cards"></div>
     </div>
@@ -245,12 +243,12 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
   <div id="form" class="panel"></div>
   <div class="btns">
     <button class="btn pri" id="goRes">شوف النتائج</button>
-    <button class="btn" id="reset">رجّع أرقام المقارنة الأصلية</button>
+    <button class="btn" id="reset">رجّع إعدادات الشقة والتضخم</button>
   </div>
 </section>
 
 <section class="panel" id="tab-results" role="tabpanel" hidden>
-  <section id="verdict" class="panel" aria-label="ملخص الشهادات والمقارنة ونقطة التعادل"></section>
+  <section id="verdict" class="panel" aria-label="ملخص الشهادات والشقة"></section>
   <div class="card plan-box">
     <h3 class="t" id="plan-result-heading" tabindex="-1">استلام الشهادات والسيولة</h3>
     <div class="body">
@@ -271,17 +269,15 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
     <div class="note" style="margin-bottom:8px">جرّب زيادة سنوية تانية لسعر الشقة:</div>
     <div class="btns" id="growthChips"></div>
   </div></div>
-  <h2 class="sec-t">السيناريوهات</h2>
+  <h2 class="sec-t">تفاصيل الشقة</h2>
   <div class="grid3" id="cases"></div>
-  <h2 class="sec-t">الفرق: الشقة − الشهادات</h2>
-  <div class="card"><div class="tw" id="diffTbl"></div></div>
   <h2 class="sec-t">التضخم</h2>
   <div id="inflBox"></div>
   <h2 class="sec-t">الإيجار</h2>
   <div id="rentBox"></div>
   <h2 class="sec-t">لو الزيادة السنوية غير كده</h2>
   <div class="card"><div class="tw">
-    <table id="sensTbl"><thead><tr><th>زيادة السعر<br>كل سنة</th><th>سعر الشقة<br>في الآخر</th><th>ربح الشقة</th><th>الفرق عن<br>ربح الشهادات</th><th>الربح الحقيقي<br>بعد التضخم</th></tr></thead><tbody id="sensBody"></tbody></table>
+    <table id="sensTbl"><thead><tr><th>زيادة السعر<br>كل سنة</th><th>سعر الشقة<br>في الآخر</th><th>ربح الشقة</th><th>الربح الحقيقي<br>بعد التضخم</th></tr></thead><tbody id="sensBody"></tbody></table>
   </div></div>
   <p class="note" id="sensNote" style="margin:0"></p>
   <div class="card"><div class="body">
@@ -292,36 +288,22 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 
 <section class="panel" id="tab-charts" role="tabpanel" hidden>
   <div id="plan-charts" class="panel"></div>
-  <h2 class="sec-t" style="margin-top:0">المدفوع والقيمة في الآخر</h2>
-  <div class="card"><div class="body bars" id="bars"></div></div>
-  <h2 class="sec-t">الفلوس شهر بشهر</h2>
-  <div class="card"><div class="body">
-    <div class="lg" id="legend"></div>
-    <div class="chart" id="line" style="margin-top:10px"></div>
-    <div class="note" style="margin-top:6px">اسحب المؤشر عشان تشوف الأرقام في أي شهر:</div>
-    <input type="range" id="slider" min="0" max="36" value="36" aria-label="الشهر">
-    <div id="readout" style="margin-top:8px"></div>
-  </div></div>
+  <div id="apt-charts" class="panel"></div>
 </section>
 
 <section class="panel" id="tab-tables" role="tabpanel" hidden>
   <h2 class="sec-t" style="margin-top:0">حركة الشهادات</h2>
-  <div class="btns" id="schedPick">
-    <button class="btn sm" data-s="plan" aria-pressed="true">شهاداتي</button>
-    <button class="btn sm" data-s="cert" aria-pressed="false">الشهادة لوحدها</button>
-    <button class="btn sm" data-s="eq" aria-pressed="false">الشهادات بنفس المدفوع</button>
-  </div>
   <div class="card"><div class="tw" id="schedTbl"></div></div>
   <p class="note" style="margin:0" id="schedNote"></p>
   <h2 class="sec-t">دفعات الشقة</h2>
   <div class="card"><div class="tw" id="aptTbl"></div></div>
-  <h2 class="sec-t">ملخص كل سنة</h2>
+  <h2 class="sec-t">ملخص الشهادات كل سنة</h2>
   <div class="card"><div class="tw" id="yearTbl"></div></div>
 </section>
 
 <section class="panel" id="tab-dashboard" role="tabpanel" hidden>
   <div id="dash-hero"></div>
-  <div class="card"><div class="body btns" id="dash-actions"><button class="btn pri" data-jump="inputs" type="button">عدّل المدخلات</button><button class="btn" data-jump="results" type="button">النتائج والتعادل</button><button class="btn" data-jump="tables" type="button">افتح الجداول</button></div></div>
+  <div class="card"><div class="body btns" id="dash-actions"><button class="btn pri" data-jump="inputs" type="button">عدّل المدخلات</button><button class="btn" data-jump="results" type="button">النتائج</button><button class="btn" data-jump="tables" type="button">افتح الجداول</button></div></div>
   <div id="dash-charts" class="panel"></div>
 </section>
 
@@ -335,8 +317,7 @@ document.documentElement.dir='rtl';document.documentElement.lang='ar';
 
 /* ---------- defaults ---------- */
 const DEF={
-  horizonYears:3, certAmount:1200000, certRate:18.75, certTax:0,
-  reinvestOn:true, reinvestEvery:3, newTerm:12, renew:false,
+  saleMonth:null,
   down:1200000, inst:160000, instEvery:3, instCount:null,
   handover:380000, handoverMonth:null,
   growth:25, priceAuto:true, priceCustom:3500000,
@@ -344,27 +325,18 @@ const DEF={
   infl:14, sens:[5,8,10,15,20,25,30]
 };
 const GROUPS=[
- {title:'الشهادة المرجعية ومدة المقارنة',cls:'t',fields:[
-  {k:'certAmount',l:'مبلغ الشهادة (لوحدها)',u:'جنيه',t:'money'},
-  {k:'certRate',l:'العائد السنوي (بيتصرف شهريًا)',u:'%',t:'num',min:0,max:100},
-  {k:'horizonYears',l:'مدة المقارنة',u:'سنة',t:'int',min:1,max:15},
-  {k:'certTax',l:'ضريبة على العائد',u:'%',t:'num',min:0,max:100,h:'0 يعني بدون ضرائب'}]},
- {title:'إعادة استثمار عوائد السيناريو المرجعي',cls:'t',fields:[
-  {k:'reinvestOn',l:'أعيد استثمار العوائد',t:'bool',h:'لو مقفول: العوائد بتفضل كاش بدون عائد'},
-  {k:'reinvestEvery',l:'كل كام شهر',u:'شهر',t:'int',min:1,max:60},
-  {k:'newTerm',l:'مدة الشهادة الجديدة',u:'شهر',t:'int',min:1,max:120},
-  {k:'renew',l:'الشهادات اللي بتخلص تتجدد',t:'bool',h:'لو مقفول: فلوسها بتفضل كاش بدون عائد'}]},
  {title:'الشقة',cls:'a',fields:[
   {k:'down',l:'المقدم',u:'جنيه',t:'money'},
   {k:'inst',l:'قيمة القسط',u:'جنيه',t:'money'},
   {k:'instEvery',l:'القسط كل',u:'شهر',t:'int',min:1,max:24},
-  {k:'instCount',l:'عدد الأقساط',u:'قسط',t:'int',min:0,max:400,nullable:true,ph:'ct'},
+  {k:'instCount',l:'عدد الأقساط',u:'قسط',t:'int',min:0,max:400,nullable:true,h:'اكتب صفر لو مفيش أقساط'},
   {k:'handover',l:'استلام وتشطيب',u:'جنيه',t:'money'},
-  {k:'handoverMonth',l:'شهر دفع الاستلام والتشطيب',u:'شهر',t:'int',min:0,max:400,nullable:true,ph:'hm'},
+  {k:'handoverMonth',l:'شهر دفع الاستلام والتشطيب',u:'شهر',t:'int',min:0,max:400,nullable:true,h:'من بداية خطة الشقة. اكتب صفر لو الدفع فوري'},
   {k:'growth',l:'زيادة سعر الشقة كل سنة',u:'%',t:'num',min:-50,max:300},
   {k:'priceAuto',l:'سعر الشقة النهارده = إجمالي اللي هتدفعه',t:'bool',h:'الزيادة السنوية بتتحسب على سعر الشقة النهارده'},
   {k:'priceCustom',l:'سعر الشقة النهارده (لو مش تلقائي)',u:'جنيه',t:'money'}]},
  {title:'الإيجار والبيع',cls:'a',fields:[
+  {k:'saleMonth',l:'موعد بيع الشقة (اختياري)',u:'شهر',t:'int',min:0,max:1200,nullable:true,h:'بعد كام شهر من بداية خطة الشقة؟ سيبه فاضي لو لسه ما حددتش البيع'},
   {k:'rent',l:'الإيجار الشهري',u:'جنيه',t:'money'},
   {k:'rentStart',l:'الإيجار يبدأ بعد شهر',u:'شهر',t:'int',min:0,max:400,nullable:true,ph:'rs',h:'الفاضي = بعد الاستلام'},
   {k:'rentGrowth',l:'زيادة الإيجار كل سنة',u:'%',t:'num',min:0,max:100},
@@ -374,10 +346,11 @@ const GROUPS=[
 ];
 const FMAP={};GROUPS.forEach(g=>g.fields.forEach(f=>FMAP[f.k]=f));
 const KEY='cert-vs-apt-v1';
-let S=clone(DEF);
+let S=clone(DEF),savedApt={};
 try{
   const o=JSON.parse(localStorage.getItem(KEY));
-  if(o){
+  if(o&&typeof o==='object'&&!Array.isArray(o)){
+    savedApt=o;
     for(const [k,f] of Object.entries(FMAP)){
       const v=o[k];
       if(f.t==='bool'){if(typeof v==='boolean')S[k]=v;continue;}
@@ -403,26 +376,6 @@ function parseNum(v){if(v==null)return NaN;let s=String(v).trim();if(!s)return N
   const x=Number(s);return isFinite(x)?x:NaN}
 
 /* ---------- engine ---------- */
-function runBank(P,H,initial,contrib,hoAmt,hoMonth){
-  const rm=P.certRate/1200,net=1-P.certTax/100;
-  let certs=[{p:initial,o:0,t:H,main:true}],idle=0,buf=0,ho=hoMonth===0?hoAmt:0;
-  const wealth=[initial+ho],rows=[];
-  for(let m=1;m<=H;m++){
-    for(const c of certs){if(c.o<m&&m<=c.o+c.t)buf+=c.p*rm*net}
-    const keep=[];
-    for(const c of certs){if(!c.main&&c.o+c.t===m){if(P.renew)buf+=c.p;else idle+=c.p}else keep.push(c)}
-    certs=keep;
-    if(hoAmt&&m===hoMonth)ho+=hoAmt;
-    const add=contrib[m]||0;
-    let created=0;
-    if(P.reinvestOn&&P.reinvestEvery>0&&m%P.reinvestEvery===0){created=buf+add;buf=0;if(created>0)certs.push({p:created,o:m,t:P.newTerm})}
-    else if(add>0){created=add;certs.push({p:add,o:m,t:P.newTerm})}
-    const pr=sum(certs.map(c=>c.p));
-    wealth.push(pr+idle+buf+ho);
-    if(created>0||(P.reinvestOn&&P.reinvestEvery>0&&m%P.reinvestEvery===0))rows.push({m:m,add:created,pr:pr,cash:idle+buf+ho})
-  }
-  return{V:wealth[H],wealth:wealth,rows:rows}
-}
 function irrAnnual(cf){
   const f=x=>cf.reduce((s,c)=>s+c[1]/Math.pow(1+x,c[0]),0);
   let lo=-0.5,hi=1,flo=f(lo),fhi=f(hi);
@@ -431,47 +384,37 @@ function irrAnnual(cf){
   return Math.pow(1+(lo+hi)/2,12)-1
 }
 function calc(P){
-  const H=P.horizonYears*12,g=P.growth/100,sell=P.sellCost/100;
+  const H=P.saleMonth,g=P.growth/100,sell=P.sellCost/100;
   const d=m=>Math.pow(1+P.infl/100,m/12);
-  const N=P.instCount==null?Math.floor(H/P.instEvery):P.instCount;
-  const hm=P.handoverMonth==null?H:P.handoverMonth;
-  const rs=P.rentStart==null?hm:P.rentStart;
+  const N=P.inst>0?P.instCount:0,hm=P.handoverMonth,rs=P.rentStart??hm;
+  const issues=[];
+  if(N==null)issues.push('عدد الأقساط');
+  if(P.handover>0&&hm==null)issues.push('شهر دفع الاستلام والتشطيب');
+  if(H!=null&&P.rent>0&&rs==null&&hm==null&&!issues.length)issues.push('شهر بدء الإيجار');
   const pays=[];
-  if(P.down>0)pays.push({m:0,a:P.down,l:'المقدم',k:'down'});
-  for(let i=1;i<=N;i++)pays.push({m:P.instEvery*i,a:P.inst,l:'قسط '+i,k:'inst'});
-  if(P.handover>0)pays.push({m:hm,a:P.handover,l:'استلام وتشطيب',k:'ho'});
+  if(P.down>0)pays.push({m:0,a:P.down,l:'المقدم'});
+  for(let i=1; i<=(N??0); i++)pays.push({m:P.instEvery*i,a:P.inst,l:'قسط '+i});
+  if(P.handover>0&&hm!=null)pays.push({m:hm,a:P.handover,l:'استلام وتشطيب'});
   pays.sort((a,b)=>a.m-b.m);
-  const inH=pays.filter(p=>p.m<=H),outH=pays.filter(p=>p.m>H);
-  const totalAll=sum(pays.map(p=>p.a)),paid=sum(inH.map(p=>p.a));
-  const P0=P.priceAuto?totalAll:P.priceCustom;
-  const paidCum=[];for(let m=0;m<=H;m++)paidCum.push(sum(inH.filter(p=>p.m<=m).map(p=>p.a)));
-  // rent
-  const rentCum=[0];let rc=0;
-  for(let m=1;m<=H;m++){if(m>rs){rc+=P.rent*Math.pow(1+P.rentGrowth/100,Math.floor((m-rs-1)/12))}rentCum.push(rc)}
-  const remaining=m=>totalAll-paidCum[m];
-  const grossSale=P0*Math.pow(1+g,H/12);
-  const aptVal=m=>P0*Math.pow(1+g,m/12)*(1-sell)-remaining(m);
-  const aptW=[];for(let m=0;m<=H;m++)aptW.push(aptVal(m)+rentCum[m]);
-  const aptFinal=gg=>P0*Math.pow(1+gg,H/12)*(1-sell)-remaining(H)+rentCum[H];
-  const pvCost=sum(inH.map(p=>p.a/d(p.m)));
-  const contrib={};let hoAmt=0;
-  inH.forEach(p=>{if(p.m>0&&p.k==='inst')contrib[p.m]=(contrib[p.m]||0)+p.a;if(p.k==='ho')hoAmt+=p.a});
-  const cert=runBank(P,H,P.certAmount,{},0,0);
-  const eq=runBank(P,H,P.down,contrib,hoAmt,hm);
-  const mk=(paidX,V,flows,pvc,extra)=>({paid:paidX,V:V,profit:V-paidX,roi:paidX>0?(V-paidX)/paidX:null,irr:irrAnnual(flows.concat([[H,V]])),real:V/d(H)-pvc,pv:pvc});
-  const c1=mk(P.certAmount,cert.V,[[0,-P.certAmount]],P.certAmount);
-  c1.wealth=cert.wealth;c1.rows=cert.rows;
-  const flowsPay=inH.map(p=>[p.m,-p.a]);
-  const c2=mk(paid,eq.V,flowsPay,pvCost);c2.wealth=eq.wealth;c2.rows=eq.rows;
-  const c3=mk(paid,aptW[H],flowsPay,pvCost);c3.wealth=aptW;
-  // break-even growth
-  const bis=(fn,target)=>{let lo=-0.5,hi=1.5;if(fn(lo)>target)return{t:'low'};if(fn(hi)<target)return{t:'high'};
-    for(let i=0;i<120;i++){const mid=(lo+hi)/2;if(fn(mid)<target)lo=mid;else hi=mid}return{t:'ok',v:(lo+hi)/2}};
-  const breakEvenSale=(eq.V-rentCum[H]+remaining(H))/(1-sell);
-  const be=P0>0&&breakEvenSale>=0?Math.pow(breakEvenSale/P0,12/H)-1:null;
-  const beReal=bis(aptFinal,pvCost*d(H));
-  return{S:P,H:H,N:N,hm:hm,rs:rs,pays:pays,inH:inH,outH:outH,totalAll:totalAll,paid:paid,P0:P0,paidCum:paidCum,rentCum:rentCum,aptVal:aptVal,aptFinal:aptFinal,
-    cert:c1,eq:c2,apt:c3,be:be,beReal:beReal,grossSale,remaining:remaining(H),breakEvenSale,d:d,pvCost:pvCost,cumInfl:d(H)-1}
+  const totalAll=sum(pays.map(p=>p.a)),P0=P.priceAuto?totalAll:P.priceCustom;
+  const missing=issues.length?issues.join('، '):null;
+  const saleReady=!missing&&H!==null;
+  if(!saleReady)return {H,pays,totalAll,missing,saleReady,d};
+  const inH=pays.filter(p=>p.m<=H),paid=sum(inH.map(p=>p.a)),remaining=totalAll-paid;
+  const rsActual=rs??H,iRent=P.rentGrowth/100;
+  const paidCum=[],rentCum=[],wealth=[];let i=0,spent=0,rent=0;
+  const finite=v=>Number.isFinite(v)?v:null;
+  for(let m=0;m<=H;m++){
+    while(i<inH.length&&inH[i].m<=m)spent+=inH[i++].a;
+    if(m>rsActual)rent+=P.rent*Math.pow(1+iRent,Math.floor((m-rsActual-1)/12));
+    paidCum.push(spent);rentCum.push(rent);wealth.push(finite(P0*Math.pow(1+g,m/12)*(1-sell)-(totalAll-spent)+rent));
+  }
+  const V=wealth[H],grossSale=finite(P0*Math.pow(1+g,H/12)),pvCost=sum(inH.map(p=>p.a/d(p.m)));
+  if(V===null||grossSale===null||!Number.isFinite(d(H)))return {H,pays,totalAll,missing:'موعد بيع أقرب عشان الأرقام ما تتعدّاش نطاق الحاسبة',saleReady:false,d};
+  const profit=V-paid;
+  return {H,pays,totalAll,missing,saleReady,d,P0,rs:rsActual,paid,remaining,paidCum,rentCum,grossSale,pvCost,
+    aptFinal:gg=>P0*Math.pow(1+gg,H/12)*(1-sell)-remaining+rent,
+    apt:{V,paid,wealth,profit,roi:paid>0?profit/paid:null,irr:H>0?irrAnnual(inH.map(p=>[p.m,-p.a]).concat([[H,V]])):null,real:V/d(H)-pvCost}};
 }
 
 /* ---------- inputs UI ---------- */
@@ -534,178 +477,79 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
 /* ---------- render ---------- */
-let M=null,sched='plan';const vis={apt:true,eq:true,paid:true,cert:false,plan:true};let raf=0;
+let M=null,raf=0;
 function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;update()})}
+const cashPrecise=x=>new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x);
+const eg=x=>n(cashPrecise(x))+' ج.م.';
 function update(){
   M=calc(S);
   const project=plannerProject(plan.items);
-  M.plan=linkedPlan(project,M.H,M.d);
+  M.plan=linkedPlan(project,M.d);
   renderPlan(project);
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  $('mini').innerHTML=[['شهاداتي',M.plan.ready?M.plan.profit:null],['مرجع بنفس الدفعات',M.eq.profit],['الشقة',M.apt.profit]]
-    .map(a=>'<div><small>'+a[0]+' (ربح)</small><strong class="'+cl(a[1])+'">'+n(a[1]===null?'—':sgn(a[1]))+'</strong></div>').join('');
-  $('f_instCount').placeholder='تلقائي ('+M.N+')';
-  $('f_handoverMonth').placeholder='آخر المدة ('+M.H+')';
-  $('f_rentStart').placeholder='بعد الاستلام ('+M.hm+')';
-  renderVerdict();renderCases();renderDiff();renderInfl();renderRent();renderSens();renderBars();renderLegend();renderLine();renderTables();renderDashboard()
+  try{localStorage.setItem(KEY,JSON.stringify({...savedApt,...S}))}catch(e){}
+  $('mini').innerHTML=[['شهاداتي · العائد',M.plan.ready?M.plan.profit:null],['الشقة · صافي الربح',M.saleReady?M.apt.profit:null]]
+    .map(([l,v])=>'<div><small>'+l+'</small><strong class="'+cl(v)+'">'+n(v===null?'—':sgn(v))+'</strong></div>').join('');
+  $('f_rentStart').placeholder=S.handoverMonth!==null?'بعد الاستلام ('+S.handoverMonth+')':'';
+  renderResults();renderCharts();renderTables();renderDashboard();
 }
-function beText(b){if(b.t==='ok')return n((b.v*100).toFixed(1)+'%');return b.t==='low'?'أي زيادة':'أكتر من 150%'}
-const cashPrecise=x=>new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x);
-const profitKind=x=>Math.abs(x)<.005?'neutral':x>0?'gain':'loss';
-const profitWord=x=>Math.abs(x)<.005?'بلا ربح أو خسارة':x>0?'ربح':'خسارة';
-function comparisonOutcome(diff){
-  return Math.abs(diff)<.005?'المكسب متعادل':diff>0?'الشقة أعلى في صافي النتيجة':'الشهادات أعلى في صافي النتيجة';
-}
-function renderVerdict(){
-  const diff=M.apt.profit-M.eq.profit,g=S.growth;
-  const money=x=>n(cashPrecise(x))+' ج.م.';
-  const box=(name,p)=>'<div><dt>'+name+' · '+profitWord(p)+'</dt><dd class="'+profitKind(p)+'">'+money(Math.abs(p))+'</dd></div>';
-  const tie=M.breakEvenSale < -.005
-    ? '<strong>لا يوجد سعر تعادل غير سالب</strong><p>الإيجار بعد خصم الدفعات المتبقية أعلى من قيمة الشهادات حتى لو سعر البيع صفر.</p>'
-    : '<strong id="break-even-price">'+money(Math.max(0,M.breakEvenSale))+'</strong><p>أعلى من السعر ده: الشقة تتفوق. أقل منه: الشهادات تتفوق.</p>';
-  let h='<div class="verdict"><h2 class="summary-title">الملخص · الشقة مقابل الشهادات بنفس المدفوع</h2><div class="big" id="comparison-winner">'+comparisonOutcome(diff)+'</div>';
-  h+='<p>الفرق في صافي النتيجة: <b>'+money(Math.abs(diff))+'</b></p><dl class="summary-profit">'+box('الشقة',M.apt.profit)+box('الشهادات بنفس المدفوع',M.eq.profit)+'</dl>';
-  h+='<div class="summary-threshold"><b>سعر بيع الشقة عند التعادل قبل المصاريف</b>'+tie+'<p>سعر البيع المتوقع في حسابك: <b>'+money(M.grossSale)+'</b>'+(M.be!==null?' · نمو التعادل: <b>'+n(pc(M.be,2))+'</b> سنويًا.':'.')+'</p></div>';
-  h+='<p class="summary-meta">نفس الدفعات ونفس المواعيد لمدة '+n(S.horizonYears)+' سنة، بإجمالي '+money(M.paid)+'. ربح الشقة يشمل الإيجار ويخصم مصاريف البيع والدفعات المتبقية. الحساب قبل التضخم. المرجع غير «شهاداتي»: المقارنة هنا بتثبّت نفس الدفعات ونفس المواعيد.</p>';
-  h+='<button class="btn summary-plan-link" data-open-plan type="button">روح للمدخلات لإضافة شهادة</button></div>';
-  if(M.outH.length)h+='<div class="warn" style="margin-top:10px">الحساب بيفترض تسوية <b>'+money(M.remaining)+'</b> من الدفعات المتبقية عند البيع. راجع إمكانية البيع وشروط التسوية مع المطوّر.</div>';
-  $('verdict').innerHTML=planSummary(M.plan)+h;
+const panel=(title,cls,body)=>'<div class="card"><h3 class="'+cls+'">'+title+'</h3><div class="body">'+body+'</div></div>';
+const kv=rows=>'<dl class="kv">'+rows.map(([l,v])=>'<dt>'+l+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
+const aptHint=()=>M.missing?'كمّل بيانات الشقة: '+M.missing+'.':'حدّد موعد بيع الشقة من المدخلات عشان يظهر سعر البيع وصافي الربح. من غير موعد، جدول الدفعات بيظهر لوحده.';
+const aptWhen=()=>M.H===0?'البيع عند بداية خطة الشقة':'البيع بعد '+n(M.H)+' شهر من بداية خطة الشقة';
+function renderResults(){
+  $('verdict').innerHTML=planSummary(M.plan);
   const ch=[5,8,10,15,20,25,30];
-  $('growthChips').innerHTML=ch.map(v=>'<button class="btn sm" data-g="'+v+'" aria-pressed="'+(Math.abs(S.growth-v)<1e-9)+'">'+n(v+'%')+'</button>').join('')
+  $('growthChips').innerHTML=ch.map(v=>'<button class="btn sm" data-g="'+v+'" aria-pressed="'+(Math.abs(S.growth-v)<1e-9)+'">'+n(v+'%')+'</button>').join('');
+  const a=M.apt;
+  $('cases').innerHTML=panel('الشقة','a',M.saleReady?'<p class="note">'+aptWhen()+'</p>'+kv([
+    ['سعر البيع المتوقع قبل المصاريف',eg(M.grossSale)],['المدفوع لحد البيع',eg(a.paid)],['صافي القيمة بعد المصاريف والمتبقي + الإيجار',eg(a.V)],['صافي الربح',eg(a.profit)],['نسبة الربح من المدفوع',n(pc(a.roi))],['العائد السنوي الفعلي',n(pc(a.irr))]])+
+    (M.remaining>0?'<p class="warn">الحساب بيفترض تسوية '+eg(M.remaining)+' من الدفعات المتبقية عند البيع. راجع شروط المطوّر.</p>':''):'<p class="note">'+aptHint()+'</p>');
+  $('inflBox').innerHTML=panel('القيمة بعد التضخم','v','<p class="note">بافتراض تضخم سنوي '+n(S.infl+'%')+'. الشهادات محسوبة من أول ربط لآخر استحقاق، والشقة لحد موعد بيعها. كل خطة على جدولها.</p>'+kv([
+    ['شهاداتي · الربح الحقيقي',M.plan.ready?eg(M.plan.real):'—'],['الشقة · الربح الحقيقي',a?eg(a.real):'—']]));
+  $('rentBox').innerHTML=panel('الإيجار','a',kv([['الإيجار في أول سنة كاملة',eg(S.rent*12)],['الإيجار المقبوض لحد البيع',M.saleReady?eg(M.rentCum[M.H]):'—']])+(M.saleReady?'<p class="note">الإيجار يبدأ بعد الشهر '+n(M.rs)+'.</p>':''));
+  renderSens();
 }
-$('verdict').addEventListener('click',e=>{if(e.target.closest('[data-open-plan]')){go('inputs');$('plan-add').focus({preventScroll:true})}});
 $('growthChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.growth=Number(b.dataset.g);$('f_growth').value=String(S.growth);schedule()});
-function caseCard(title,cls,c,sub){
-  const rows=[['هتكون دفعت',n(fmt(c.paid))],['القيمة في الآخر',n(fmt(c.V))],['صافي الربح','<span class="'+cl(c.profit)+'">'+n(sgn(c.profit))+'</span>'],
-    ['نسبة الربح من المدفوع',n(pc(c.roi))],['العائد السنوي الفعلي',n(pc(c.irr))],['الربح الحقيقي بعد التضخم','<span class="'+cl(c.real)+'">'+n(sgn(c.real))+'</span>']];
-  return '<div class="card"><h3 class="'+cls+'">'+title+'</h3><div class="body"><div class="note" style="margin-bottom:4px">'+sub+'</div><dl class="kv">'+
-    rows.map((r,i)=>'<dt'+(i===rows.length-1?' class="b"':'')+'>'+r[0]+'</dt><dd'+(i===rows.length-1?' class="b"':'')+'>'+r[1]+'</dd>').join('')+'</dl></div></div>'
-}
-function renderCases(){
-  $('cases').innerHTML=(M.plan.ready?caseCard('شهاداتي','t',M.plan,'بياناتك من المدخلات · الأصل المربوط مش كاش متاح'):'')+caseCard('الشهادة لوحدها','t',M.cert,'فلوس الشهادة بس، مفيش دفعات تانية')+
-    caseCard('الشهادات بنفس المدفوع','n2',M.eq,'نفس دفعات الشقة اتحطت في شهادات')+
-    caseCard('الشقة','a',M.apt,'سعرها بيزيد '+S.growth+'% كل سنة'+(S.rent>0?' + الإيجار':''))
-}
-function renderDiff(){
-  const a=M.apt,e=M.eq,c=M.cert;
-  const row=(l,x,y,z,fmtf)=>'<tr><td class="item">'+l+'</td><td>'+fmtf(x)+'</td><td>'+fmtf(y)+'</td><td>'+fmtf(z)+'</td></tr>';
-  const dl=(x)=>n(sgn(x),cl(x)),pl=x=>n(fmt(x));
-  $('diffTbl').innerHTML='<table><thead><tr><th class="item">البند</th><th>الشقة</th><th>الشهادات<br>بنفس المدفوع</th><th>الفرق<br>الشقة − الشهادات</th></tr></thead><tbody>'+
-    '<tr><td class="item">المدفوع</td><td>'+pl(a.paid)+'</td><td>'+pl(e.paid)+'</td><td>'+n(sgn(a.paid-e.paid))+'</td></tr>'+
-    '<tr><td class="item">القيمة في الآخر</td><td>'+pl(a.V)+'</td><td>'+pl(e.V)+'</td><td>'+dl(a.V-e.V)+'</td></tr>'+
-    '<tr><td class="item">صافي الربح</td><td>'+pl(a.profit)+'</td><td>'+pl(e.profit)+'</td><td>'+dl(a.profit-e.profit)+'</td></tr>'+
-    '<tr><td class="item">نسبة الربح</td><td>'+n(pc(a.roi))+'</td><td>'+n(pc(e.roi))+'</td><td>'+(a.roi==null||e.roi==null?'—':n((a.roi-e.roi>=0?'+':'−')+Math.abs((a.roi-e.roi)*100).toFixed(1)+' نقطة',cl(a.roi-e.roi)))+'</td></tr>'+
-    '<tr><td class="item">العائد السنوي الفعلي</td><td>'+n(pc(a.irr))+'</td><td>'+n(pc(e.irr))+'</td><td>'+(a.irr==null||e.irr==null?'—':n((a.irr-e.irr>=0?'+':'−')+Math.abs((a.irr-e.irr)*100).toFixed(1)+' نقطة',cl(a.irr-e.irr)))+'</td></tr>'+
-    '<tr><td class="item">الربح الحقيقي</td><td>'+n(sgn(a.real),cl(a.real))+'</td><td>'+n(sgn(e.real),cl(e.real))+'</td><td>'+dl(a.real-e.real)+'</td></tr>'+
-    '</tbody></table>'
-}
-function renderInfl(){
-  const r=S.certRate/100,i=S.infl/100,real=(1+r)/(1+i)-1;
-  $('inflBox').innerHTML='<div class="card"><div class="body"><p style="margin:0 0 8px">التضخم '+n(S.infl+'%')+' في السنة يعني الأسعار تزيد حوالي <b>'+n(pc(M.cumInfl))+'</b> في '+n(S.horizonYears)+' سنين. كل دفعة وكل قبض بيتحول لقيمته النهارده بقسمته على التضخم لحد موعده.</p><dl class="kv">'+
-    '<dt>عائد الشهادة فوق التضخم (تقريبًا)</dt><dd><span class="'+cl(real)+'">'+n((real>=0?'+':'−')+Math.abs(real*100).toFixed(1)+'%')+'</span></dd>'+
-    '<dt>الربح الحقيقي: الشهادة لوحدها</dt><dd><span class="'+cl(M.cert.real)+'">'+n(sgn(M.cert.real))+'</span></dd>'+
-    '<dt>الربح الحقيقي: الشهادات بنفس المدفوع</dt><dd><span class="'+cl(M.eq.real)+'">'+n(sgn(M.eq.real))+'</span></dd>'+
-    '<dt>الربح الحقيقي: الشقة</dt><dd><span class="'+cl(M.apt.real)+'">'+n(sgn(M.apt.real))+'</span></dd>'+
-    '<dt class="b">زيادة سعر الشقة اللازمة عشان ما تخسرش قيمتها الحقيقية</dt><dd class="b">'+beText(M.beReal)+'</dd></dl></div></div>'
-}
-function renderRent(){
-  const y=S.rent*12,V=M.grossSale;
-  $('rentBox').innerHTML='<div class="card"><div class="body"><dl class="kv">'+
-    '<dt>الإيجار في السنة</dt><dd>'+n(fmt(y))+'</dd>'+
-    '<dt>الإيجار في السنة ÷ سعر الشقة في الآخر</dt><dd>'+n(pc(V>0?y/V:null))+'</dd>'+
-    '<dt>الإيجار في السنة ÷ إجمالي المدفوع</dt><dd>'+n(pc(M.paid>0?y/M.paid:null))+'</dd>'+
-    '<dt>عائد الشهادة للمقارنة (سنويًا)</dt><dd>'+n(S.certRate+'%')+'</dd>'+
-    '<dt class="b">إيجار داخل مدة المقارنة</dt><dd class="b">'+n(fmt(M.rentCum[M.H]))+'</dd></dl>'+
-    '<p class="note" style="margin:8px 0 0">الإيجار بيبدأ بعد الشهر '+n(M.rs)+'. لو الاستلام آخر المدة مفيش إيجار داخلها. غيّر "الإيجار يبدأ بعد شهر" في المدخلات عشان تشوف الأثر، وكل سنة إيجار بتضيف '+n(fmt(y))+'.</p></div></div>'
-}
 function buildSens(){
-  $('sensBody').innerHTML=S.sens.map((v,i)=>'<tr id="sr'+i+'"><td><input class="tbl-in" type="text" inputmode="decimal" data-i="'+i+'" value="'+v+'" aria-label="نسبة الزيادة"><small>%</small></td><td class="c1"></td><td class="c2"></td><td class="c3"></td><td class="c4"></td></tr>').join('')
+  $('sensBody').innerHTML=S.sens.map((v,i)=>'<tr id="sr'+i+'"><td><input class="tbl-in" type="text" inputmode="decimal" data-i="'+i+'" value="'+v+'" aria-label="نسبة الزيادة"><small>%</small></td><td class="c1"></td><td class="c2"></td><td class="c4"></td></tr>').join('')
 }
 $('sensBody').addEventListener('input',e=>{const el=e.target,i=el.dataset&&el.dataset.i;if(i==null)return;const x=parseNum(el.value);if(!isNaN(x)){S.sens[+i]=Math.max(-50,Math.min(300,x));schedule()}});
 function renderSens(){
   S.sens.forEach((v,i)=>{
-    const V=M.aptFinal(v/100),p=V-M.paid,df=p-M.eq.profit,re=V/M.d(M.H)-M.pvCost,tr=$('sr'+i);if(!tr)return;
+    const tr=$('sr'+i),V=M.saleReady?M.aptFinal(v/100):null;
     tr.className=Math.abs(v-S.growth)<1e-9?'hl':'';
-    tr.querySelector('.c1').innerHTML=n(fmt(M.P0*Math.pow(1+v/100,M.H/12)));tr.querySelector('.c2').innerHTML=n(fmt(p));
-    tr.querySelector('.c3').innerHTML=n(sgn(df),cl(df));tr.querySelector('.c4').innerHTML=n(sgn(re),cl(re))
+    tr.querySelector('.c1').innerHTML=n(fmt(M.saleReady?M.P0*Math.pow(1+v/100,M.H/12):null));
+    tr.querySelector('.c2').innerHTML=n(fmt(V===null?null:V-M.paid));
+    tr.querySelector('.c4').innerHTML=n(fmt(V===null?null:V/M.d(M.H)-M.pvCost));
   });
-  $('sensNote').innerHTML='الأخضر = الشقة أحسن من الشهادات (بنفس المدفوع، ربحها '+n(fmt(M.eq.profit))+'). تقدر تغيّر أي نسبة في العمود الأول. الصف الأصفر هو الزيادة اللي في المدخلات.'
+  $('sensNote').textContent=M.saleReady?'تقدر تغيّر أي نسبة في العمود الأول. الصف الأصفر هو الزيادة اللي في المدخلات.':aptHint();
 }
-function renderBars(){
-  const items=[...(M.plan.ready?[['شهاداتي',M.plan,'f-cert']]:[]),['الشهادة لوحدها',M.cert,'f-cert'],['الشهادات بنفس المدفوع',M.eq,'f-eq'],['الشقة',M.apt,'f-apt']];
-  const mx=Math.max.apply(null,items.map(x=>Math.max(x[1].paid,x[1].V,1)));
-  $('bars').innerHTML=items.map(it=>{const c=it[1];
-    return '<div class="bar-row"><div class="lab">'+it[0]+'</div>'+
-      '<div class="bar"><span class="k">دفعت</span><span class="tr"><span class="fill f-paid" style="width:'+Math.max(0,c.paid/mx*100)+'%"></span></span><span class="v">'+n(fmt(c.paid))+'</span></div>'+
-      '<div class="bar"><span class="k">القيمة</span><span class="tr"><span class="fill '+it[2]+'" style="width:'+Math.max(0,c.V/mx*100)+'%"></span></span><span class="v">'+n(fmt(c.V))+'</span></div></div>'}).join('')
-}
-const SER=[['apt','الشقة (صافي قيمتها + الإيجار)','var(--amber)'],['eq','الشهادات بنفس المدفوع','var(--steel)'],['paid','المدفوع في الشقة','var(--muted)'],['cert','الشهادة لوحدها','var(--teal)'],['plan','شهاداتي: من تاريخ أول ربط','var(--violet)']];
-function renderLegend(){
-  $('legend').innerHTML=SER.filter(s=>s[0]!=='plan'||M.plan.ready).map(s=>'<button class="btn sm" data-v="'+s[0]+'" aria-pressed="'+vis[s[0]]+'"><i style="background:'+s[2]+'"></i>'+s[1]+'</button>').join('')
-}
-$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vis[b.dataset.v]=!vis[b.dataset.v];renderLegend();renderLine()});
-$('slider').addEventListener('input',()=>renderLine());
-function dataOf(id){return id==='plan'?M.plan.months.map(m=>m.value):id==='apt'?M.apt.wealth:id==='eq'?M.eq.wealth:id==='paid'?M.paidCum:M.cert.wealth}
-function renderLine(){
-  if(!M)return;
-  const H=M.H;const sl=$('slider');sl.max=H;if(+sl.value>H)sl.value=H;const cur=+sl.value;
-  const W=640,HT=320,L=64,R=14,T=26,B=34;
-  const ids=SER.filter(s=>vis[s[0]]&&(s[0]!=='plan'||M.plan.ready)).map(s=>s[0]);
-  let mx=1,mn=0;ids.forEach(id=>dataOf(id).forEach(v=>{mx=Math.max(mx,v);mn=Math.min(mn,v)}));
-  const rough=(mx-mn)/4,pw=Math.pow(10,Math.floor(Math.log10(rough)));let step=pw;[1,2,2.5,5,10].some(k=>{step=k*pw;return step>=rough});
-  const ymax=step*Math.ceil(mx/step),ymin=step*Math.floor(mn/step),unit=Math.max(ymax,-ymin)>=1e6?1e6:Math.max(ymax,-ymin)>=1e3?1e3:1;
-  const X=m=>L+(W-L-R)*m/H,Y=v=>T+(HT-T-B)*(1-(v-ymin)/(ymax-ymin));
-  let s='<svg viewBox="0 0 '+W+' '+HT+'" role="img" aria-label="رسم يوضح قيمة الشقة والشهادات والمدفوع شهر بشهر">';
-  for(let v=ymin;v<=ymax+step*1e-8;v+=step){const y=Y(v);s+='<line class="'+(v===0?'ax':'gl')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+6)+'" font-size="20" text-anchor="end">'+(v/unit).toLocaleString('en-US',{maximumFractionDigits:2})+'</text>'}
-  s+='<text x="'+(L-6)+'" y="16" font-size="18" text-anchor="end">'+(unit===1e6?'مليون':unit===1e3?'ألف':'جنيه')+'</text>';
-  const yrs=H/12,stepY=yrs>8?2:1;
-  for(let y=0;y<=yrs;y+=stepY){s+='<text x="'+X(y*12)+'" y="'+(HT-8)+'" font-size="20" text-anchor="middle">'+y+'</text>'}
-  ids.forEach(id=>{const dd=dataOf(id);let p='';for(let m=0;m<=H;m++)p+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(dd[m]).toFixed(1);
-    s+='<path class="ln l-'+id+'" d="'+p+'"/>'});
-  s+='<line class="cur" x1="'+X(cur)+'" x2="'+X(cur)+'" y1="'+T+'" y2="'+(HT-B)+'"/>';
-  ids.forEach(id=>{s+='<circle cx="'+X(cur)+'" cy="'+Y(dataOf(id)[cur])+'" r="4.5" style="fill:'+SER.filter(q=>q[0]===id)[0][2]+'"/>'});
-  s+='</svg><div class="note" style="text-align:center">السنين</div>';
-  $('line').innerHTML=s;
-  const yy=Math.floor(cur/12),mm=cur%12;
-  $('readout').innerHTML='<div class="note" style="margin-bottom:4px">عند '+(cur===0?'البداية':'سنة '+n(yy)+' وشهر '+n(mm)+' (شهر '+n(cur)+')')+'</div><dl class="kv">'+
-    '<dt>الشقة: قيمتها بعد المصاريف والمتبقي</dt><dd>'+n(fmt(M.aptVal(cur)))+'</dd>'+
-    '<dt>الشقة: إيجار متراكم</dt><dd>'+n(fmt(M.rentCum[cur]))+'</dd>'+
-    '<dt>الشقة: المدفوع لحد الشهر ده</dt><dd>'+n(fmt(M.paidCum[cur]))+'</dd>'+
-    '<dt>الشهادات بنفس المدفوع: القيمة</dt><dd>'+n(fmt(M.eq.wealth[cur]))+'</dd>'+
-    (M.plan.ready?'<dt>شهاداتي: الأصل والسيولة</dt><dd>'+n(fmt(M.plan.months[cur].value))+'</dd>':'')+
-    '<dt class="b">الشهادة لوحدها: القيمة</dt><dd class="b">'+n(fmt(M.cert.wealth[cur]))+'</dd></dl>'
-}
-$('schedPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sched=b.dataset.s;document.querySelectorAll('#schedPick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===sched?'true':'false'));renderTables()});
 function renderTables(){
-  const c=sched==='cert'?M.cert:M.eq;
+  const p=M.plan;
   $('yearTbl').tabIndex=0;
-  $('yearTbl').setAttribute('aria-label','جدول ملخص كل سنة');
+  $('yearTbl').setAttribute('aria-label','جدول ملخص الشهادات كل سنة');
   $('schedTbl').tabIndex=0;
   $('schedTbl').setAttribute('aria-label','جدول حركة الشهادات');
-  if(sched==='plan'){
-    $('schedTbl').innerHTML=planSchedule(M.plan);
-    $('schedNote').innerHTML=M.plan.ready?'اسحب الجدول يمين وشمال عشان تشوف كل الأعمدة. الجدول فيه المواعيد اللي بعد مدة المقارنة كمان.':'أضف شهادة وكمل بياناتها عشان تظهر هنا.';
-  }else{
-  $('schedTbl').innerHTML='<table><thead><tr><th>آخر الشهر</th><th>شهادة جديدة</th><th>أصل الشهادات<br>الشغالة</th><th>كاش<br>بدون عائد</th><th>الإجمالي</th></tr></thead><tbody>'+
-    c.rows.map(r=>'<tr><td class="item">الشهر '+n(r.m)+'</td><td>'+n(fmt(r.add))+'</td><td>'+n(fmt(r.pr))+'</td><td>'+n(fmt(r.cash))+'</td><td>'+n(fmt(r.pr+r.cash))+'</td></tr>').join('')+'</tbody></table>';
-  $('schedNote').innerHTML=c.rows.length?'الشهادة الجديدة = عوائد الفترة'+(sched==='eq'?' + دفعات الشقة اللي اتحطت في الشهادات':'')+'. أصل الشهادات بيشمل الشهادة الأولى.':'مفيش شهادات جديدة بالإعدادات دي (إعادة الاستثمار مقفولة).';
+  $('schedTbl').innerHTML=planSchedule(p);
+  $('schedNote').textContent=p.ready?'اسحب الجدول يمين وشمال عشان تشوف كل الأعمدة.':'أضف شهادة وكمل بياناتها عشان تظهر هنا.';
+  let cum=0;
+  $('aptTbl').innerHTML='<table><thead><tr><th>الشهر</th><th>البند</th><th>المبلغ</th><th>التراكمي</th></tr></thead><tbody>'+M.pays.map(p=>{
+    cum+=p.a;const after=M.saleReady&&p.m>M.H;
+    return '<tr'+(after?' class="hl"':'')+'><td>'+n(p.m)+'</td><td class="item">'+p.l+(after?'<small>بعد موعد البيع</small>':'')+'</td><td>'+n(fmt(p.a))+'</td><td>'+n(fmt(cum))+'</td></tr>';
+  }).join('')+'</tbody></table>'+(M.missing?'<p class="note">الجدول مش كامل. '+aptHint()+'</p>':'');
+  if(!p.ready){$('yearTbl').innerHTML='<p class="note">مفيش شهادات مكتملة لسه.</p>';return}
+  const rows=[];let j=0,last={funded:0,earned:0,liquid:0,locked:0},previous=last;
+  for(let y=+p.start.slice(0,4);y<=+p.cutoff.slice(0,4);y++){
+    while(j<p.rows.length&&p.rows[j].date<=y+'-12-31')last=p.rows[j++];
+    rows.push('<tr><th scope="row">'+n(y)+'</th>'+[last.funded-previous.funded,last.earned-previous.earned,last.liquid,last.locked].map(v=>'<td>'+planN(v)+'</td>').join('')+'</tr>');
+    previous=last;
   }
-  $('aptTbl').innerHTML='<table><thead><tr><th>الشهر</th><th>البند</th><th>المبلغ</th><th>المدفوع<br>التراكمي</th></tr></thead><tbody>'+
-    (function(){let cum=0;return M.pays.map(p=>{const inside=p.m<=M.H;if(inside)cum+=p.a;return '<tr'+(inside?'':' class="hl"')+'><td class="item">'+n(p.m)+'</td><td>'+p.l+(inside?'':'<small>بعد مدة المقارنة</small>')+'</td><td>'+n(fmt(p.a))+'</td><td>'+(inside?n(fmt(cum)):'—')+'</td></tr>'}).join('')})()+
-    '<tr><td class="item" colspan="2">الإجمالي</td><td colspan="2"><b>'+n(fmt(M.totalAll))+'</b></td></tr></tbody></table>';
-  let y='<table><thead><tr><th>السنة</th><th>الشقة<br>المدفوع</th><th>الشقة<br>صافي القيمة + إيجار</th><th>الشهادات بنفس<br>المدفوع: القيمة</th><th>الشهادة<br>لوحدها: القيمة</th><th>شهاداتي<br>مربوط + سيولة</th></tr></thead><tbody>';
-  for(let k=1;k<=S.horizonYears;k++){const m=12*k;y+='<tr><td class="item">نهاية '+n(k)+'</td><td>'+n(fmt(M.paidCum[m]))+'</td><td>'+n(fmt(M.apt.wealth[m]))+'</td><td>'+n(fmt(M.eq.wealth[m]))+'</td><td>'+n(fmt(M.cert.wealth[m]))+'</td><td>'+(M.plan.ready?n(fmt(M.plan.months[m].value)):'—')+'</td></tr>'}
-  $('yearTbl').innerHTML=y+'</tbody></table>'
+  $('yearTbl').innerHTML='<table class="plan-data"><thead><tr>'+['السنة','تمويل جديد خلال السنة','عائد مقبوض خلال السنة','السيولة آخر السنة','المربوط آخر السنة'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody><caption class="note">المبالغ بالجنيه المصري</caption></table>';
 }
 $('copyBtn').addEventListener('click',()=>{
-  const t='مقارنة شهادة وشقة ('+S.horizonYears+' سنين)\n'+
-   (M.plan.ready?'شهاداتي: ضخ جديد '+fmt(M.plan.paid)+' | عائد مقبوض '+fmt(M.plan.profit)+' | سيولة '+fmt(M.plan.end.liquid/100)+' | قيمة تشمل الأصل المربوط '+fmt(M.plan.V)+'\n':'')+
-   'الشهادة لوحدها: دفعت '+fmt(M.cert.paid)+' | القيمة '+fmt(M.cert.V)+' | الربح '+sgn(M.cert.profit)+'\n'+
-   'الشهادات بنفس المدفوع: دفعت '+fmt(M.eq.paid)+' | القيمة '+fmt(M.eq.V)+' | الربح '+sgn(M.eq.profit)+'\n'+
-   'الشقة (زيادة '+S.growth+'% سنويًا): دفعت '+fmt(M.apt.paid)+' | القيمة '+fmt(M.apt.V)+' | الربح '+sgn(M.apt.profit)+'\n'+
-   comparisonOutcome(M.apt.profit-M.eq.profit)+' | الفرق: '+cashPrecise(Math.abs(M.apt.profit-M.eq.profit))+' ج.م.\n'+
-   'سعر بيع الشقة عند التعادل قبل المصاريف: '+(M.breakEvenSale<-.005?'لا يوجد سعر غير سالب':cashPrecise(Math.max(0,M.breakEvenSale))+' ج.م.')+'\n'+
-   'التضخم '+S.infl+'% | الربح الحقيقي: الشهادات '+sgn(M.eq.real)+' | الشقة '+sgn(M.apt.real);
+  const p=M.plan;
+  const t='ملخص الشهادات والشقة\n'+(p.ready?'شهاداتي حتى '+p.cutoff+': تمويل جديد '+cashPrecise(p.paid)+' | عائد مقبوض '+cashPrecise(p.profit)+' | سيولة '+cashPrecise(p.end.liquid/100)+'\n':'')+
+    (M.saleReady?'الشقة عند البيع في شهر '+M.H+': سعر البيع قبل المصاريف '+cashPrecise(M.grossSale)+' | صافي الربح '+cashPrecise(M.apt.profit):'الشقة: البيع غير محسوب.');
   const ta=$('copyArea');ta.value=t;ta.hidden=false;ta.focus();ta.select();
   try{navigator.clipboard.writeText(t).then(()=>{$('copyBtn').textContent='اتنسخ'},()=>{})}catch(e){}
 });
@@ -722,37 +566,61 @@ function plannerAddMonths(date,months){
   return new Date(Date.UTC(y,m-1+months,Math.min(d,last))).toISOString().slice(0,10);
 }
 const PLAN_INTERVALS=[1,3,6,12,0];
+const planChoice=c=>['principal','principalFinal','yield'].includes(c.reinvestMode)?c.reinvestMode:(c.useFinal?'principalFinal':'principal');
+const planChoiceLabel=choice=>({principal:'أصل المبلغ فقط',principalFinal:'الأصل وآخر دفعة عائد',yield:'استثمار العائد فقط'})[choice];
+function yieldBatches(parent,cadence){
+  // Collect only payouts actually received by each boundary. Leave any remainder from an incomplete cycle in cash.
+  const batches=[];let i=0;
+  for(let m=cadence;;m+=cadence){
+    const day=plannerAddMonths(parent.start,m);
+    if(day>parent.end)break;
+    let amount=0;
+    while(i<parent.payouts.length&&parent.payouts[i].date<=day)amount+=parent.payouts[i++].amount;
+    if(amount>0)batches.push({date:day,amount});
+    if(day===parent.end)break;
+  }
+  return batches;
+}
 function plannerProject(items){
   const records=new Map(), usedParents=new Set(), all=[], issues=new Map(), issuances=[];
   for(const c of items){
     const parent=c.source ? records.get(c.source) : null;
-    const term=parseNum(c.term), rate=parseNum(c.rate), gap=parseNum(c.gap);
-    const amount=c.source ? parent && parent.principal+(c.useFinal ? parent.finalInterest : 0) : Math.round(parseNum(c.amount)*100);
-    const bad=(message)=>issues.set(c.id,message);
-    if(c.source && !parent){bad('كمّل بيانات شهادة المصدر أولًا.');continue}
-    if(c.source && usedParents.has(c.source)){bad('مبلغ الاستحقاق ده مستخدم بالفعل في شهادة تانية.');continue}
-    if(!Number.isInteger(term)||term<1||term>180||!Number.isFinite(rate)||rate<0||rate>100||!Number.isSafeInteger(amount)||amount<=0||amount>1e12){bad('راجع المدخلات: المبلغ أكبر من صفر ولحد ١٠ مليارات جنيه، مدة من ١ إلى ١٨٠ شهر، وعائد من ٠ إلى ١٠٠٪.');continue}
-    if(c.source && (!Number.isInteger(gap)||gap<0||gap>120)){bad('اكتب مدة الانتظار بعد الاستحقاق من ٠ إلى ١٢٠ شهر.');continue}
-    if(!c.source && !plannerDateOK(c.start)){bad('اختار تاريخ ربط صحيح.');continue}
+    const term=parseNum(c.term),rate=parseNum(c.rate),gap=parseNum(c.gap);
+    const choice=planChoice(c), each=!!c.source&&choice==='yield',cadence=Number(c.reinvestEvery??1);
+    const bad=message=>issues.set(c.id,message);
+    if(c.source&&!parent){bad('كمّل بيانات شهادة المصدر أولًا.');continue}
+    if(parent?.series){bad('اختار شهادة واحدة كمصدر. دفعات العائد اللي اتربطت مش شهادة واحدة.');continue}
+    if(parent&&usedParents.has(c.source)){bad('شهادة المصدر مستخدمة بالفعل في شهادة تانية.');continue}
+    if(!Number.isInteger(term)||term<1||term>180||!Number.isFinite(rate)||rate<0||rate>100){bad('راجع مدة الربط (من ١ إلى ١٨٠ شهر) والعائد السنوي (من ٠ إلى ١٠٠٪).');continue}
+    if(parent&&!each&&(!Number.isInteger(gap)||gap<0||gap>120)){bad('اكتب مدة الانتظار بعد الاستحقاق من ٠ إلى ١٢٠ شهر.');continue}
+    if(!parent&&!plannerDateOK(c.start)){bad('اختار تاريخ ربط صحيح.');continue}
+    if(each&&(!Number.isInteger(cadence)||cadence<1||cadence>180)){bad('اختار كل كام شهر تعيد ربط العائد (من ١ إلى ١٨٠).');continue}
     if(!PLAN_INTERVALS.includes(+c.freq)){bad('اختار طريقة صرف العائد.');continue}
-    const start=parent ? plannerAddMonths(parent.end,gap) : c.start;
-    const end=plannerAddMonths(start,term);
+    const amounts=each?yieldBatches(parent,cadence):[{
+      date:parent?plannerAddMonths(parent.end,gap):c.start,
+      amount:parent?parent.principal+(choice==='principalFinal'?parent.finalInterest:0):Math.round(parseNum(c.amount)*100)
+    }];
+    if(!amounts.length){bad('مفيش عائد متاح في دورة ربط كاملة. جرّب فترة أقصر لو عايز تعيد ربطه.');continue}
+    if(amounts.some(x=>!Number.isSafeInteger(x.amount)||x.amount<=0||x.amount>1e12)){bad('مبلغ كل ربط لازم يكون أكبر من صفر ولحد ١٠ مليارات جنيه.');continue}
+    const start=amounts[0].date,end=plannerAddMonths(amounts[amounts.length-1].date,term);
     if(+end.slice(0,4)>2200){bad('تاريخ الاستحقاق خارج نطاق الحاسبة.');continue}
-    const freq=+c.freq || term;
-    const steps=[];
+    const freq=+c.freq||term,steps=[];
     for(let m=freq;m<term;m+=freq)steps.push(m);
     steps.push(term);
-    // Round cumulative yield at each payout to avoid rounding drift across frequencies.
-    let paid=0, finalInterest=0;
-    for(const month of steps){
-      const cumulative=Math.round(amount*(rate/100)*(month/12));
-      const interest=cumulative-paid;
-      all.push({date:plannerAddMonths(start,month),kind:month===term?'maturity':'payout',id:c.id,interest,principal:month===term?amount:0});
-      paid=cumulative;finalInterest=interest;
+    const payouts=[];let totalInterest=0,finalInterest=0;
+    for(const {date,amount} of amounts){
+      let paid=0;
+      for(const month of steps){
+        const cumulative=Math.round(amount*(rate/100)*(month/12)),interest=cumulative-paid,day=plannerAddMonths(date,month);
+        all.push({date:day,kind:month===term?'maturity':'payout',id:c.id,interest,principal:month===term?amount:0});
+        if(!each)payouts.push({date:day,amount:interest});
+        paid=cumulative;finalInterest=interest;
+      }
+      totalInterest+=paid;
+      all.push({date,kind:parent?'reinvest':'fresh',id:c.id,principal:amount});
     }
-    all.push({date:start,kind:parent?'reinvest':'fresh',id:c.id,principal:amount});
     if(parent)usedParents.add(c.source);
-    const record={id:c.id,start,end,principal:amount,yield:paid,finalInterest};
+    const record={id:c.id,start,end,principal:sum(amounts.map(x=>x.amount)),yield:totalInterest,finalInterest,payouts,series:each,count:amounts.length};
     records.set(c.id,record);issuances.push(record);
   }
   const groups=new Map();
@@ -802,10 +670,10 @@ function buildPlan(){
     const sel=(key,label,options)=>planControl(c.id,key,label,{type:'select',options});
     card.innerHTML='<div class="plan-title"><h4>'+planLabel(c.id)+'</h4><button class="btn sm" type="button" data-remove="'+c.id+'" aria-label="حذف '+planLabel(c.id)+'">حذف</button></div>'+ (i?sel('source','مصدر المبلغ',opt('','مبلغ جديد')+plan.items.slice(0,i).map(p=>opt(p.id,'إعادة استثمار '+planLabel(p.id))).join('')):'')+
     '<div class="grid2" data-part="fresh">'+f('amount','المبلغ (جنيه)','text','inputmode="decimal" autocomplete="off"')+f('start','تاريخ ربط الشهادة','date','min="1900-01-01" max="2200-12-31"')+'</div>'+
-    '<div class="grid2" data-part="reinvest" hidden>'+f('gap','تبدأ بعد كام شهر من الاستحقاق؟','text','inputmode="numeric" autocomplete="off"')+sel('useFinal','تستثمر إيه؟',opt('0','أصل المبلغ فقط')+opt('1','الأصل وآخر دفعة عائد'))+'</div>'+
+    '<div class="grid2" data-part="reinvest" hidden>'+'<div data-gap>'+f('gap','تبدأ بعد كام شهر من الاستحقاق؟','text','inputmode="numeric" autocomplete="off"')+'</div><div data-cadence hidden>'+f('reinvestEvery','إعادة ربط العائد كل كام شهر؟','text','inputmode="numeric" autocomplete="off"')+'</div>'+sel('reinvestMode','تستثمر إيه؟', ['principal','principalFinal','yield'].map(k=>opt(k,planChoiceLabel(k))).join(''))+'<p class="note">في استثمار العائد فقط: اكتب ١ للربط كل شهر، ٣ لكل ٣ شهور، أو أي عدد شهور. العائد المقبوض يفضل سيولة لحد ميعاد الربط. لو آخر دورة ناقصة عند استحقاق شهادة المصدر، العائد المتبقّي وأصل الشهادة بيفضلوا سيولة. مدة وعائد الربط الجديد بيتطبقوا على كل دفعة. الحساب من غير حد أدنى أو رسوم.</p>'+'</div>'+
     '<div class="grid2">'+f('term','مدة الشهادة (بالشهور)','text','inputmode="numeric" autocomplete="off"')+f('rate','العائد السنوي الصافي (%)','text','inputmode="decimal" autocomplete="off"')+sel('freq','صرف العائد',opt(1,'شهري')+opt(3,'كل ٣ شهور')+opt(6,'كل ٦ شهور')+opt(12,'سنوي')+opt(0,'عند الاستحقاق'))+'</div><p class="note plan-feedback" data-feedback></p>';
     for(const input of card.querySelectorAll('[data-field]')){
-      const k=input.dataset.field;input.value=k==='useFinal'?(c.useFinal?'1':'0'):(c[k]??'');
+      const k=input.dataset.field;input.value=k==='reinvestMode'?planChoice(c):(c[k]??(k==='reinvestEvery'?'1':''));
     }
     syncPlanCard(card,c);host.append(card);
   });
@@ -815,6 +683,8 @@ function buildPlan(){
 function syncPlanCard(card,c){
   card.querySelector('[data-part="fresh"]').hidden=!!c.source;
   card.querySelector('[data-part="reinvest"]').hidden=!c.source;
+  card.querySelector('[data-gap]').hidden=planChoice(c)==='yield';
+  card.querySelector('[data-cadence]').hidden=planChoice(c)!=='yield';
 }
 function renderPlan(proj){
   try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan))}catch(e){}
@@ -822,7 +692,8 @@ function renderPlan(proj){
   for(const card of $('plan-cards').children){
     const id=+card.dataset.id, r=proj.issuances.find(q=>q.id===id), feed=card.querySelector('[data-feedback]');
     feed.classList.toggle('neg',!r);
-    if(r)feed.innerHTML='الربط: '+planDate(r.start)+' • الاستحقاق: '+planDate(r.end)+' • المبلغ: '+planN(r.principal)+' جنيه';
+    if(r?.series)feed.innerHTML=n(r.count)+' عملية ربط · أول ربط: '+planDate(r.start)+' • آخر استحقاق: '+planDate(r.end)+' • إجمالي العائد اللي اتربط: '+planN(r.principal)+' جنيه';
+    else if(r)feed.innerHTML='الربط: '+planDate(r.start)+' • الاستحقاق: '+planDate(r.end)+' • المبلغ: '+planN(r.principal)+' جنيه';
     else feed.textContent=proj.issues.get(id)||'';
   }
   const ok=rows.length>0;
@@ -837,7 +708,7 @@ function renderPlan(proj){
   $('plan-next').innerHTML=next?'أقرب قبض بعدها: '+planDate(next.date)+' • '+planN(next.interest+next.matured)+' ج.م. قبل إعادة الاستثمار.':'';
   $('plan-incomplete').hidden=proj.issues.size===0;
   $('plan-events').innerHTML=rows.map(r=>{
-    const happenings=r.events.map(e=>planLabel(e.id)+' · '+({fresh:'ربط جديد',reinvest:'إعادة استثمار',maturity:'استحقاق',payout:'صرف عائد'})[e.kind]);
+    const happenings=[...new Set(r.events.map(e=>planLabel(e.id)+' · '+({fresh:'ربط جديد',reinvest:'إعادة استثمار',maturity:'استحقاق',payout:'صرف عائد'})[e.kind]))];
     const movements=[['عائد اتصرف',r.interest],['أصل رجع',r.matured],['اتعاد استثماره',r.reinvest],['مبلغ جديد اتربط',r.fresh]].filter(([,v])=>v>0).map(([l,v])=>l+' '+planN(v)).join(' • ');
     return '<li><b>'+planDate(r.date)+'</b><span>'+happenings.join('، ')+'</span>'+(movements?'<small>'+movements+' ج.م.</small>':'')+'<dl><div><dt>متاح بعد الحركة</dt><dd>'+planN(r.liquid)+'</dd></div><div><dt>مربوط بعد الحركة</dt><dd>'+planN(r.locked)+'</dd></div></dl></li>';
   }).join('');
@@ -845,21 +716,21 @@ function renderPlan(proj){
 $('plan-add').addEventListener('click',()=>{
   if(plan.items.length>=20)return;
   $('plan-action').textContent='';
-  const id=planNext++;plan.items.push({id,source:0,amount:'',start:'',term:'',rate:'',freq:'1',gap:'0',useFinal:false});buildPlan();schedule();
+  const id=planNext++;plan.items.push({id,source:0,amount:'',start:'',term:'',rate:'',freq:'1',gap:'0',reinvestMode:'principal',reinvestEvery:'1'});buildPlan();schedule();
   const first=$('cp-'+id+'-source')||$('cp-'+id+'-amount');
   first.scrollIntoView({block:'center'});first.focus({preventScroll:true});
 });
 $('plan-cards').addEventListener('input',e=>{
   const el=e.target,card=el.closest('[data-id]');if(!card||!el.dataset.field)return;
   const c=plan.items.find(item=>item.id===+card.dataset.id),k=el.dataset.field;if(!c)return;
-  c[k]=k==='source'?+el.value:k==='useFinal'?el.value==='1':el.value;
-  if(k==='source')syncPlanCard(card,c);
+  c[k]=k==='source'?+el.value:el.value;
+  if(k==='source'||k==='reinvestMode')syncPlanCard(card,c);
   schedule();
 });
 $('plan-cards').addEventListener('click',e=>{
   const id=+e.target.dataset.remove;if(!id)return;
   if(plan.items.some(c=>c.source===id)){
-    $('plan-action').textContent='في شهادة بتستخدم استحقاق الشهادة دي. غيّر مصدرها أو احذفها الأول.';return;
+    $('plan-action').textContent='في شهادة تانية بتستخدم الشهادة دي كمصدر. غيّر مصدرها أو احذفها الأول.';return;
   }
   plan.items=plan.items.filter(c=>c.id!==id);$('plan-action').textContent='';buildPlan();schedule();$('plan-add').focus();
 });
@@ -868,63 +739,68 @@ $('plan-to-results').addEventListener('click',()=>{go('results');$('plan-result-
 $('plan-to-inputs').addEventListener('click',()=>{go('inputs');$('plan-input-heading').scrollIntoView({block:'start'});$('plan-input-heading').focus({preventScroll:true})});
 // Month zero is the earliest completed certificate's actual opening date.
 // Count each external contribution once. Rollover changes liquid/locked balances, not funding or profit.
-function linkedPlan(project,H,d){
+function linkedPlan(project,d){
   const blank={liquid:0,locked:0,funded:0,earned:0};
   const rows=project.rows, start=rows[0]?.date;
   if(!start)return {ready:false,issues:project.issues.size,rows,months:[]};
-  const cutoff=plannerAddMonths(start,H), months=[];
-  let i=0, past=blank;
+  const cutoff=rows[rows.length-1].date, months=[];
+  const sm=s=>Number(s.slice(0,4))*12+Number(s.slice(5,7));
+  let H=sm(cutoff)-sm(start);
+  if(plannerAddMonths(start,H)<cutoff)H++;
+  let i=0,past=blank;
   for(let m=0;m<=H;m++){
-    const day=plannerAddMonths(start,m), prior=past;
-    while(i<rows.length&&rows[i].date<=day)past=rows[i++];
-    months.push({value:(past.liquid+past.locked)/100, liquid:past.liquid/100, locked:past.locked/100, interest:(past.earned-prior.earned)/100, fresh:(past.funded-prior.funded)/100});
+    const day=m===H?cutoff:plannerAddMonths(start,m),prior=past;let relocked=0;
+    while(i<rows.length&&rows[i].date<=day){past=rows[i++];relocked+=past.reinvest}
+    months.push({value:(past.liquid+past.locked)/100,liquid:past.liquid/100,locked:past.locked/100,interest:(past.earned-prior.earned)/100,fresh:(past.funded-prior.funded)/100,reinvest:relocked/100});
   }
   const end=past, paid=end.funded/100, V=(end.liquid+end.locked)/100;
   // Value held (cash plus principal at face value); no assumption of early redemption or unpaid interest.
   const elapsed=date=>(Date.parse(date)-Date.parse(start))/86400000*12/365.2425;
   const pv=rows.slice(0,i).reduce((t,row)=>t+row.fresh/100/d(elapsed(row.date)),0);
   const profit=end.earned/100;
-  return {ready:true,start,cutoff,H,months,rows,end,paid,V,profit,roi:paid>0?profit/paid:null,irr:null,real:V/d(H)-pv,issues:project.issues.size,count:project.issuances.length};
+  return {ready:true,start,cutoff,H,months,rows,end,paid,V,profit,roi:paid>0?profit/paid:null,irr:null,real:V/d(elapsed(cutoff))-pv,issues:project.issues.size,count:project.issuances.length};
 }
 function planSummary(p){
   const tile=(title,value,cls='')=>'<div class="dash-tile '+cls+'"><h3>'+title+'</h3><div class="headline">'+value+'</div></div>';
   const eg=v=>n(cashPrecise(v))+' ج.م.';
-  const note=p.ready?'من '+planDate(p.start)+' لحد '+planDate(p.cutoff)+' · '+n(p.count)+' شهادة مكتملة في الخطة.':'أضف شهادة وكمل بياناتها عشان تشوف حسابها هنا.';
+  const note=p.ready?'من '+planDate(p.start)+' لحد '+planDate(p.cutoff)+' · '+n(p.count)+' بند مكتمل في الخطة.':'أضف شهادة وكمل بياناتها عشان تشوف حسابها هنا.';
   const issues=p.issues?'<p class="warn">'+n(p.issues)+' شهادة لسه بياناتها ناقصة أو محتاجة مراجعة، ومش داخلة في الأرقام.</p>':'';
   return '<div class="card"><h3 class="t">شهاداتي · نتيجة خطتي</h3><div class="body dash-summary"><p class="note">'+note+'</p>'+issues+
-    (p.ready?'<div class="dash-grid" id="plan-linked-result">'+tile('العائد المقبوض',eg(p.profit))+tile('السيولة المتاحة',eg(p.end.liquid/100))+tile('الأصل المربوط',eg(p.end.locked/100))+tile('التمويل الجديد',eg(p.paid))+'</div><p class="note">بنهاية مدة المقارنة. الأصل المربوط بالقيمة الاسمية، ومش متاح للسحب بالضرورة. العائد غير المصروف مش محسوب. المبالغ ومواعيدها في خطتك ممكن تختلف عن الشقة.</p>':'')+'</div></div>';
+    (p.ready?'<div class="dash-grid" id="plan-linked-result">'+tile('العائد المقبوض',eg(p.profit))+tile('السيولة المتاحة',eg(p.end.liquid/100))+tile('الأصل المربوط',eg(p.end.locked/100))+tile('التمويل الجديد',eg(p.paid))+'</div><p class="note">الإجماليات لحد آخر استحقاق من الشهادات اللي دخلتها. شوف السيولة في أي تاريخ من القسم اللي تحت.</p>':'')+'</div></div>';
 }
 function planSchedule(p){
   if(!p.ready)return '';
   const heads=['التاريخ والحركة','ربط جديد','عائد اتصرف','أصل رجع','إعادة ربط','السيولة','مربوط'];
-  return '<table class="plan-data"><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+p.rows.map(r=>'<tr'+(r.date>p.cutoff?' class="hl"':'')+'><th scope="row">'+planDate(r.date)+'<small>'+r.events.map(e=>planLabel(e.id)+' · '+({fresh:'ربط',payout:'عائد',maturity:'استحقاق',reinvest:'إعادة ربط'})[e.kind]).join('، ')+'</small>'+(r.date>p.cutoff?'<small>بعد مدة المقارنة</small>':'')+'</th>'+[r.fresh,r.interest,r.matured,r.reinvest,r.liquid,r.locked].map(v=>'<td>'+planN(v)+'</td>').join('')+'</tr>').join('')+'</tbody><caption class="note">المبالغ بالجنيه المصري</caption></table>';
+  return '<table class="plan-data"><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+p.rows.map(r=>'<tr><th scope="row">'+planDate(r.date)+'<small>'+[...new Set(r.events.map(e=>planLabel(e.id)+' · '+({fresh:'ربط',payout:'عائد',maturity:'استحقاق',reinvest:'إعادة ربط'})[e.kind]))].join('، ')+'</small>'+'</th>'+[r.fresh,r.interest,r.matured,r.reinvest,r.liquid,r.locked].map(v=>'<td>'+planN(v)+'</td>').join('')+'</tr>').join('')+'</tbody><caption class="note">المبالغ بالجنيه المصري</caption></table>';
 }
 function compactMoney(v){const k=Math.abs(v)>=1e6?1e6:Math.abs(v)>=1e3?1e3:1;return new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(v/k)+(k===1e6?'m':k===1e3?'k':'')}
 function linkedChart(title,details,series,bars=false){
-  const W=540, H=208, l=62,r=15,t=15,b=40, count=series[0].a.length, mx=Math.max(1,...series.flatMap(q=>q.a));
-  const lo=Math.min(0,...series.flatMap(q=>q.a)), top=mx*1.1, dx=(W-l-r)/Math.max(1,count-1), w=Math.min(10,dx*.32);
+  const W=540, H=208, l=62,r=28,t=15,b=40, count=series[0].a.length, mx=Math.max(1,...series.flatMap(q=>q.a));
+  const lo=Math.min(0,...series.flatMap(q=>q.a)), top=mx*1.1, dx=(W-l-r)/Math.max(1,count-1), w=Math.min(10,dx*.24);
   const x=i=>l+i*dx,y=v=>t+(H-t-b)*(1-(v-lo)/(top-lo));
   let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">';
   for(let i=0;i<=3;i++){const v=lo+(mx-lo)*i/3,Y=y(v);svg+='<line class="gl" x1="'+l+'" x2="'+(W-r)+'" y1="'+Y+'" y2="'+Y+'"/><text x="'+(l-7)+'" y="'+(Y+5)+'" font-size="20" text-anchor="end">'+compactMoney(v)+'</text>'}
   for(const i of [...new Set([0,Math.floor((count-1)/3),Math.floor((count-1)*2/3),count-1])])svg+='<text x="'+x(i)+'" y="'+(H-13)+'" font-size="21" text-anchor="middle">'+i+'</text>';
-  series.forEach((q,j)=>{if(bars){q.a.forEach((v,i)=>{if(v>0)svg+='<rect x="'+(x(i)+(j-1)*w)+'" y="'+y(v)+'" width="'+w+'" height="'+(y(0)-y(v))+'" rx="1" fill="'+q.color+'"><title>'+q.name+' · شهر '+i+' · '+fmt(v)+' جنيه</title></rect>'})}
+  series.forEach((q,j)=>{if(bars){q.a.forEach((v,i)=>{if(v>0)svg+='<rect x="'+(x(i)+(j-(series.length-1)/2)*w)+'" y="'+y(v)+'" width="'+w+'" height="'+(y(0)-y(v))+'" rx="1" fill="'+q.color+'"><title>'+q.name+' · شهر '+i+' · '+fmt(v)+' جنيه</title></rect>'})}
     else{svg+='<path d="'+q.a.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+','+y(v).toFixed(2)).join('')+'" fill="none" stroke="'+q.color+'" stroke-width="3"/>';svg+='<circle cx="'+x(count-1)+'" cy="'+y(q.a[count-1])+'" r="5" fill="'+q.color+'"/>'}});
   return '<div class="card link-chart"><h3 class="t">'+title+'</h3><div class="body"><div class="link-key">'+series.map(q=>'<span><i style="background:'+q.color+'"></i>'+q.name+'</span>').join('')+'</div>'+svg+'</svg><p class="note">'+details+' · المحور الأفقي: شهر · المبالغ بالجنيه</p></div></div>';
 }
-function renderDashboard(){
-  const a=M.apt,e=M.eq,p=M.plan;
-  const eg=v=>n(fmt(v))+' ج.م.';
-  const tile=(title,value,desc,cls='')=>'<div class="dash-tile '+cls+'"><h3>'+title+'</h3><div class="headline">'+value+'</div><p class="note">'+desc+'</p></div>';
-  $('dash-hero').innerHTML='<div class="verdict dash-head"><span class="eyebrow">ملخص الاستثمار · '+n(S.horizonYears)+' سنة</span><h1>لوحة الحسابات</h1><p>'+comparisonOutcome(a.profit-e.profit)+' في مقارنة نفس الدفعات، بفرق <b>'+eg(Math.abs(a.profit-e.profit))+'</b>.</p><p>سعر البيع عند التعادل قبل المصاريف: <b>'+(M.breakEvenSale<-.005?'لا يوجد سعر غير سالب':eg(Math.max(0,M.breakEvenSale)))+'</b></p></div><div class="dash-grid">'+
-    tile('شهاداتي · العائد المقبوض',p.ready?eg(p.profit):'—',p.ready?'السيولة '+eg(p.end.liquid/100)+' · الأصل المربوط '+eg(p.end.locked/100):'كمّل بيانات شهادة من المدخلات.')+
-    tile('الشقة · صافي النتيجة',eg(a.profit),'سعر البيع المتوقع: '+eg(M.grossSale),'apt')+
-    tile('الشهادات المرجعية · صافي النتيجة',eg(e.profit),'نفس دفعات الشقة وفي نفس مواعيدها.','eq')+'</div>'+ (p.issues?'<p class="warn">'+n(p.issues)+' شهادة محتاجة تكمّل بياناتها قبل ما تدخل في الأرقام.</p>':'')+
-    (p.ready?'<p class="note">شهاداتي: من '+planDate(p.start)+' لحد '+planDate(p.cutoff)+'. خطتك الفعلية في الحساب من المدخلات، ومبالغها ومواعيدها ممكن تختلف عن حالة الشقة.</p>':'');
-  const series=(label,color,k)=>({name:label,color,a:p.months.map(r=>r[k])});
-  const balances=p.ready?linkedChart('السيولة والأصل المربوط','أرصدة شهاداتك في نهاية كل شهر من بداية الخطة',[series('السيولة','var(--teal)','liquid'),series('الأصل المربوط','var(--violet)','locked')]):'';
-  const flows=p.ready?linkedChart('التمويل والعائد شهر بشهر','التمويل من برّه الخطة؛ إعادة الربط مش دفعة جديدة',[series('تمويل جديد','var(--steel)','fresh'),series('عائد مقبوض','var(--teal)','interest')],true):'';
+function renderCharts(){
+  const p=M.plan,series=(label,color,k)=>({name:label,color,a:p.months.map(r=>r[k])});
+  const balances=p.ready?linkedChart('السيولة والأصل المربوط','من أول ربط لآخر استحقاق',[series('السيولة','var(--teal)','liquid'),series('الأصل المربوط','var(--violet)','locked')]):'';
+  const flows=p.ready?linkedChart('التمويل والعائد شهر بشهر','إعادة ربط العائد مش تمويل جديد',[series('تمويل جديد','var(--steel)','fresh'),series('عائد مقبوض','var(--teal)','interest'),series('إعادة ربط','var(--violet)','reinvest')],true):'';
+  const apt=M.saleReady?linkedChart('قيمة الشقة شهر بشهر','من بداية خطة الشقة لحد البيع',[{name:'صافي القيمة + الإيجار',color:'var(--amber)',a:M.apt.wealth},{name:'المدفوع',color:'var(--steel)',a:M.paidCum}]):panel('رسم الشقة','a','<p class="note">'+aptHint()+'</p>');
   $('plan-charts').innerHTML=balances+flows;
-  $('dash-charts').innerHTML=balances+linkedChart('القيمة المقارنة شهر بشهر','الشقة بعد المصاريف والمتبقي + الإيجار؛ المرجع بنفس دفعاتها',[{name:'الشقة',color:'var(--amber)',a:M.apt.wealth},{name:'شهادات مرجعية',color:'var(--steel)',a:M.eq.wealth}]);
+  $('apt-charts').innerHTML=apt;
+  $('dash-charts').innerHTML=balances+flows+apt;
+}
+function renderDashboard(){
+  const p=M.plan;
+  const tile=(title,value,desc,cls='')=>'<div class="dash-tile '+cls+'"><h3>'+title+'</h3><div class="headline">'+value+'</div><p class="note">'+desc+'</p></div>';
+  $('dash-hero').innerHTML='<div class="verdict dash-head"><span class="eyebrow">ملخص الاستثمار</span><h1>لوحة الحسابات</h1><p>شهاداتك حسب تواريخها الفعلية، والشقة حسب دفعاتها وموعد بيعها.</p></div><div class="dash-grid">'+
+    tile('شهاداتي · العائد المقبوض',p.ready?eg(p.profit):'—',p.ready?'لحد '+planDate(p.cutoff)+' · تمويل جديد '+eg(p.paid):'كمّل بيانات شهادة من المدخلات.')+
+    tile('الشقة · صافي الربح',M.saleReady?eg(M.apt.profit):'—',M.saleReady?aptWhen()+' · سعر البيع المتوقع '+eg(M.grossSale):aptHint(),'apt')+'</div>'+
+    (p.issues?'<p class="warn">'+n(p.issues)+' شهادة محتاجة تكمّل بياناتها قبل ما تدخل في الأرقام.</p>':'');
 }
 
 buildPlan();
