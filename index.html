@@ -157,6 +157,35 @@ input[type=range]{width:100%;accent-color:var(--amber);direction:ltr}
 textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);background:var(--surface);padding:8px;font-size:13px;direction:rtl}
 @media (prefers-reduced-motion: no-preference){.panel{animation:fade .2s ease}}
 @keyframes fade{from{opacity:.5}to{opacity:1}}
+
+/* certificate cash-flow planner */
+#plan-input-heading,#plan-result-heading{scroll-margin-top:192px}
+.plan-top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.plan-top h2,.plan-item h4{margin:0;font-size:17px}
+.plan-note{margin:5px 0 13px}
+.plan-stack,.plan-item{display:grid;gap:12px}
+.plan-item{background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:12px;min-width:0}
+.plan-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plan-item select,.plan-item input,#plan-asof{background:var(--surface);border:1.5px solid var(--line);border-radius:4px;padding:8px;min-height:44px;font-size:16px;width:100%;min-width:0}
+.plan-item input{direction:ltr;text-align:end}
+.plan-item input[type=date],#plan-asof{direction:ltr;text-align:start}
+.plan-item .grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}
+.plan-box button{min-height:44px}
+.plan-feedback{margin:0;font-weight:600}
+.plan-box .neg{color:var(--bad)}
+.plan-box .btn:disabled{cursor:default;opacity:.5}
+.plan-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:12px 0}
+.plan-tiles>div{background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:1px}
+.plan-tiles>div:first-child{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.plan-tiles strong{font-size:18px;overflow-wrap:anywhere}
+.plan-dates{padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--surface2)}
+.plan-dates summary{cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+.plan-events{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height:540px;overflow:auto;scrollbar-gutter:stable}
+.plan-events li{display:grid;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px;overflow-wrap:anywhere}
+.plan-events li>small,.plan-events dt{color:var(--muted)}
+.plan-events dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:5px;margin:4px 0 0;padding-top:5px;border-top:1px solid var(--line)}
+.plan-events dd{margin:0;font-weight:700}
+
 </style>
 
 <div id="app" dir="rtl" lang="ar">
@@ -176,14 +205,39 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 
 <section class="panel" id="tab-inputs" role="tabpanel" hidden>
   <p class="note" style="margin:0">غيّر أي رقم والنتائج بتتحدث فورًا. الأرقام الحالية هي اللي اتفقنا عليها. الخانة الفاضية في الحقول اللي مكتوب عليها "تلقائي" بتتحسب لوحدها.</p>
+  <div class="card plan-box" id="certificate-plan">
+    <h3 class="t" id="plan-input-heading" tabindex="-1">خطة الشهادات</h3>
+    <div class="body">
+      <p class="note plan-note">ضيف شهادات بمبالغ ومدد مختلفة، أو استخدم استحقاق شهادة لربط واحدة تانية. الخطة دي منفصلة عن مقارنة الشقة، ومدخلاتها بتتخزن على المتصفح ده فقط.</p>
+      <div class="plan-stack" id="plan-cards"></div>
+      <p id="plan-action" class="note" role="status"></p>
+      <div class="btns"><button class="btn pri" id="plan-add" type="button">ضيف شهادة</button><button class="btn" id="plan-to-results" type="button">شوف خطة الاستلام والسيولة</button></div>
+    </div>
+  </div>
   <div id="form" class="panel"></div>
   <div class="btns">
     <button class="btn pri" id="goRes">شوف النتائج</button>
-    <button class="btn" id="reset">رجّع الأرقام الأصلية</button>
+    <button class="btn" id="reset">رجّع أرقام المقارنة الأصلية</button>
   </div>
 </section>
 
 <section class="panel" id="tab-results" role="tabpanel" hidden>
+  <div class="card plan-box">
+    <h3 class="t" id="plan-result-heading" tabindex="-1">استلام الشهادات والسيولة</h3>
+    <div class="body">
+      <div class="plan-top"><p class="note" id="plan-empty" style="margin:0">ضيف شهاداتك عشان تعرف هتقبض إمتى وإيه اللي هيبقى متاح.</p><button class="btn" id="plan-to-inputs" type="button">عدّل خطة الشهادات</button></div>
+      <div id="plan-results" hidden>
+        <p class="warn" id="plan-incomplete" hidden>النتيجة دي للشهادات المكتملة بس. راجع المدخلات اللي لسه ناقصة.</p>
+        <div class="fld" style="max-width:280px;margin-top:12px"><label for="plan-asof">السيولة في تاريخ تختاره (اختياري)</label><input id="plan-asof" type="date" min="1900-01-01" max="2200-12-31"></div>
+        <p class="note" id="plan-date-caption"></p>
+        <div class="plan-tiles" id="plan-totals"></div>
+        <p class="note" id="plan-next"></p>
+        <details class="plan-dates" open><summary>مواعيد الربط وصرف العائد والاستحقاق</summary><ol class="plan-events" id="plan-events" tabindex="0" aria-label="جدول الحركات والأرصدة بالجنيه المصري"></ol></details>
+        <p class="note">السيولة هنا هي المقبوض من الشهادات بعد خصم اللي اتعاد استثماره. مبلغ الربط الجديد تمويل من برّه الخطة. لو أجّلت إعادة الاستثمار، المبلغ بيظهر متاح لحد يوم الربط الجديد.</p>
+        <p class="note">الحساب تقديري بعائد سنوي صافي ثابت وغير مركّب داخل كل شهادة. بتحسب الدفعة الأخيرة لحد الاستحقاق، من غير تعديل للإجازات أو رسوم أو كسر مبكر. راجع شروط البنك لمواعيد الصرف الفعلية.</p>
+      </div>
+    </div>
+  </div>
   <div id="verdict"></div>
   <div class="card"><div class="body">
     <div class="note" style="margin-bottom:8px">جرّب زيادة سنوية تانية لسعر الشقة:</div>
@@ -608,8 +662,164 @@ $('copyBtn').addEventListener('click',()=>{
   try{navigator.clipboard.writeText(t).then(()=>{$('copyBtn').textContent='اتنسخ'},()=>{})}catch(e){}
 });
 
+// Independent certificate cash-flow planner. Money stored internally in piastres.
+const plannerDateRE=/^(\d{4})-(\d{2})-(\d{2})$/;
+function plannerDateOK(s){
+  const m=plannerDateRE.exec(s);if(!m || +m[1]<1900 || +m[1]>2200)return false;
+  const d=new Date(s+'T00:00:00Z');return !isNaN(d) && d.toISOString().slice(0,10)===s;
+}
+function plannerAddMonths(date,months){
+  const [y,m,d]=date.split('-').map(Number);
+  const last=new Date(Date.UTC(y,m-1+months+1,0)).getUTCDate();
+  return new Date(Date.UTC(y,m-1+months,Math.min(d,last))).toISOString().slice(0,10);
+}
+const PLAN_INTERVALS=[1,3,6,12,0];
+function plannerProject(items){
+  const records=new Map(), usedParents=new Set(), all=[], issues=new Map(), issuances=[];
+  for(const c of items){
+    const parent=c.source ? records.get(c.source) : null;
+    const term=parseNum(c.term), rate=parseNum(c.rate), gap=parseNum(c.gap);
+    const amount=c.source ? parent && parent.principal+(c.useFinal ? parent.finalInterest : 0) : Math.round(parseNum(c.amount)*100);
+    const bad=(message)=>issues.set(c.id,message);
+    if(c.source && !parent){bad('كمّل بيانات شهادة المصدر أولًا.');continue}
+    if(c.source && usedParents.has(c.source)){bad('مبلغ الاستحقاق ده مستخدم بالفعل في شهادة تانية.');continue}
+    if(!Number.isInteger(term)||term<1||term>180||!Number.isFinite(rate)||rate<0||rate>100||!Number.isSafeInteger(amount)||amount<=0||amount>1e12){bad('راجع المدخلات: المبلغ أكبر من صفر ولحد ١٠ مليارات جنيه، مدة من ١ إلى ١٨٠ شهر، وعائد من ٠ إلى ١٠٠٪.');continue}
+    if(c.source && (!Number.isInteger(gap)||gap<0||gap>120)){bad('اكتب مدة الانتظار بعد الاستحقاق من ٠ إلى ١٢٠ شهر.');continue}
+    if(!c.source && !plannerDateOK(c.start)){bad('اختار تاريخ ربط صحيح.');continue}
+    if(!PLAN_INTERVALS.includes(+c.freq)){bad('اختار طريقة صرف العائد.');continue}
+    const start=parent ? plannerAddMonths(parent.end,gap) : c.start;
+    const end=plannerAddMonths(start,term);
+    if(+end.slice(0,4)>2200){bad('تاريخ الاستحقاق خارج نطاق الحاسبة.');continue}
+    const freq=+c.freq || term;
+    const steps=[];
+    for(let m=freq;m<term;m+=freq)steps.push(m);
+    steps.push(term);
+    // Round cumulative yield at each payout to avoid rounding drift across frequencies.
+    let paid=0, finalInterest=0;
+    for(const month of steps){
+      const cumulative=Math.round(amount*(rate/100)*(month/12));
+      const interest=cumulative-paid;
+      all.push({date:plannerAddMonths(start,month),kind:month===term?'maturity':'payout',id:c.id,interest,principal:month===term?amount:0});
+      paid=cumulative;finalInterest=interest;
+    }
+    all.push({date:start,kind:parent?'reinvest':'fresh',id:c.id,principal:amount});
+    if(parent)usedParents.add(c.source);
+    const record={id:c.id,start,end,principal:amount,yield:paid,finalInterest};
+    records.set(c.id,record);issuances.push(record);
+  }
+  const groups=new Map();
+  for(const e of all){if(!groups.has(e.date))groups.set(e.date,[]);groups.get(e.date).push(e)}
+  const rows=[];let liquid=0,locked=0,earned=0,funded=0;
+  for(const date of [...groups.keys()].sort()){
+    const events=groups.get(date);
+    const days={interest:0,matured:0,reinvest:0,fresh:0};
+    for(const e of events){
+      if(e.kind==='payout'||e.kind==='maturity'){days.interest+=e.interest;days.matured+=e.principal}
+      else if(e.kind==='reinvest')days.reinvest+=e.principal;
+      else days.fresh+=e.principal;
+    }
+    liquid+=days.interest+days.matured-days.reinvest;
+    locked+=days.fresh+days.reinvest-days.matured;
+    earned+=days.interest;funded+=days.fresh;
+    rows.push({date,liquid,locked,earned,funded,events,...days});
+  }
+  return{rows,issuances,issues};
+}
+
+const PLAN_KEY='cert-plan-v2';
+const PLAN_EMPTY=()=>({date:'',items:[]});
+let plan=PLAN_EMPTY();
+try{
+  const p=JSON.parse(localStorage.getItem(PLAN_KEY));
+  if(p&&Array.isArray(p.items)&&p.items.length<=20&&p.items.every(c=>Number.isSafeInteger(c.id)&&c.id>0))plan=p;
+}catch(e){}
+let planNext=Math.max(0,...plan.items.map(c=>c.id))+1;
+const planNames=new Map();
+const planLabel=id=>'شهادة '+(planNames.get(id)||'');
+const planMoney=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(v/100);
+const planN=v=>n(planMoney(v));
+const planYmdFmt=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const planDate=s=>'<bdi>'+planYmdFmt.format(new Date(s+'T00:00:00Z'))+'</bdi>';
+function planControl(id,key,label,attrs){
+  const tag=attrs.type==='select'?'select':'input', fieldId='cp-'+id+'-'+key;
+  return '<div class="fld"><label for="'+fieldId+'">'+label+'</label><'+tag+' id="'+fieldId+'" data-field="'+key+'" '+(attrs.type==='select'?'>'+attrs.options+'</select>':'type="'+attrs.type+'" '+(attrs.extra||'')+'>')+'</div>';
+}
+const opt=(value,label)=>'<option value="'+value+'">'+label+'</option>';
+function buildPlan(){
+  const host=$('plan-cards');host.replaceChildren();planNames.clear();
+  plan.items.forEach((c,i)=>planNames.set(c.id,i+1));
+  plan.items.forEach((c,i)=>{
+    const card=document.createElement('div');card.className='plan-item';card.dataset.id=c.id;
+    const f=(key,label,type='text',extra='')=>planControl(c.id,key,label,{type,extra});
+    const sel=(key,label,options)=>planControl(c.id,key,label,{type:'select',options});
+    card.innerHTML='<div class="plan-title"><h4>'+planLabel(c.id)+'</h4><button class="btn sm" type="button" data-remove="'+c.id+'" aria-label="حذف '+planLabel(c.id)+'">حذف</button></div>'+ (i?sel('source','مصدر المبلغ',opt('','مبلغ جديد')+plan.items.slice(0,i).map(p=>opt(p.id,'إعادة استثمار '+planLabel(p.id))).join('')):'')+
+    '<div class="grid2" data-part="fresh">'+f('amount','المبلغ (جنيه)','text','inputmode="decimal" autocomplete="off"')+f('start','تاريخ ربط الشهادة','date','min="1900-01-01" max="2200-12-31"')+'</div>'+
+    '<div class="grid2" data-part="reinvest" hidden>'+f('gap','تبدأ بعد كام شهر من الاستحقاق؟','text','inputmode="numeric" autocomplete="off"')+sel('useFinal','تستثمر إيه؟',opt('0','أصل المبلغ فقط')+opt('1','الأصل وآخر دفعة عائد'))+'</div>'+
+    '<div class="grid2">'+f('term','مدة الشهادة (بالشهور)','text','inputmode="numeric" autocomplete="off"')+f('rate','العائد السنوي الصافي (%)','text','inputmode="decimal" autocomplete="off"')+sel('freq','صرف العائد',opt(1,'شهري')+opt(3,'كل ٣ شهور')+opt(6,'كل ٦ شهور')+opt(12,'سنوي')+opt(0,'عند الاستحقاق'))+'</div><p class="note plan-feedback" data-feedback></p>';
+    for(const input of card.querySelectorAll('[data-field]')){
+      const k=input.dataset.field;input.value=k==='useFinal'?(c.useFinal?'1':'0'):(c[k]??'');
+    }
+    syncPlanCard(card,c);host.append(card);
+  });
+  $('plan-add').disabled=plan.items.length>=20;
+  $('plan-asof').value=plan.date||'';
+}
+function syncPlanCard(card,c){
+  card.querySelector('[data-part="fresh"]').hidden=!!c.source;
+  card.querySelector('[data-part="reinvest"]').hidden=!c.source;
+}
+function renderPlan(){
+  try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan))}catch(e){}
+  const proj=plannerProject(plan.items), rows=proj.rows;
+  for(const card of $('plan-cards').children){
+    const id=+card.dataset.id, r=proj.issuances.find(q=>q.id===id), feed=card.querySelector('[data-feedback]');
+    feed.classList.toggle('neg',!r);
+    if(r)feed.innerHTML='الربط: '+planDate(r.start)+' • الاستحقاق: '+planDate(r.end)+' • المبلغ: '+planN(r.principal)+' جنيه';
+    else feed.textContent=proj.issues.get(id)||'';
+  }
+  const ok=rows.length>0;
+  $('plan-results').hidden=!ok;
+  $('plan-empty').hidden=ok;
+  if(!ok)return;
+  const asof=plannerDateOK(plan.date)?plan.date:rows[rows.length-1].date;
+  const balance=rows.findLast(r=>r.date<=asof)||{liquid:0,locked:0,earned:0};
+  $('plan-totals').innerHTML=[['السيولة المتاحة',balance.liquid],['مربوط في شهادات',balance.locked],['العائد المقبوض لحد التاريخ ده',balance.earned]].map(([l,v])=>'<div><small>'+l+'</small><strong>'+planN(v)+' ج.م.</strong></div>').join('');
+  $('plan-date-caption').innerHTML=(plan.date?'الأرصدة بنهاية يوم ':'الأرصدة بنهاية آخر يوم في الخطة: ')+planDate(asof);
+  const next=rows.find(r=>r.date>asof&&(r.interest>0||r.matured>0));
+  $('plan-next').innerHTML=next?'أقرب قبض بعدها: '+planDate(next.date)+' • '+planN(next.interest+next.matured)+' ج.م. قبل إعادة الاستثمار.':'';
+  $('plan-incomplete').hidden=proj.issues.size===0;
+  $('plan-events').innerHTML=rows.map(r=>{
+    const happenings=r.events.map(e=>planLabel(e.id)+' · '+({fresh:'ربط جديد',reinvest:'إعادة استثمار',maturity:'استحقاق',payout:'صرف عائد'})[e.kind]);
+    const movements=[['عائد اتصرف',r.interest],['أصل رجع',r.matured],['اتعاد استثماره',r.reinvest],['مبلغ جديد اتربط',r.fresh]].filter(([,v])=>v>0).map(([l,v])=>l+' '+planN(v)).join(' • ');
+    return '<li><b>'+planDate(r.date)+'</b><span>'+happenings.join('، ')+'</span>'+(movements?'<small>'+movements+' ج.م.</small>':'')+'<dl><div><dt>متاح بعد الحركة</dt><dd>'+planN(r.liquid)+'</dd></div><div><dt>مربوط بعد الحركة</dt><dd>'+planN(r.locked)+'</dd></div></dl></li>';
+  }).join('');
+}
+$('plan-add').addEventListener('click',()=>{
+  if(plan.items.length>=20)return;
+  const id=planNext++;plan.items.push({id,source:0,amount:'',start:'',term:'',rate:'',freq:'1',gap:'0',useFinal:false});buildPlan();renderPlan();
+  const first=$('cp-'+id+'-source')||$('cp-'+id+'-amount');first.focus();
+});
+$('plan-cards').addEventListener('input',e=>{
+  const el=e.target,card=el.closest('[data-id]');if(!card||!el.dataset.field)return;
+  const c=plan.items.find(item=>item.id===+card.dataset.id),k=el.dataset.field;if(!c)return;
+  c[k]=k==='source'?+el.value:k==='useFinal'?el.value==='1':el.value;
+  if(k==='source')syncPlanCard(card,c);
+  renderPlan();
+});
+$('plan-cards').addEventListener('click',e=>{
+  const id=+e.target.dataset.remove;if(!id)return;
+  if(plan.items.some(c=>c.source===id)){
+    $('plan-action').textContent='في شهادة بتستخدم استحقاق الشهادة دي. غيّر مصدرها أو احذفها الأول.';return;
+  }
+  plan.items=plan.items.filter(c=>c.id!==id);$('plan-action').textContent='';buildPlan();renderPlan();$('plan-add').focus();
+});
+$('plan-asof').addEventListener('input',e=>{plan.date=e.target.value;renderPlan()});
+$('plan-to-results').addEventListener('click',()=>{go('results');$('plan-result-heading').scrollIntoView({block:'start'});$('plan-result-heading').focus({preventScroll:true})});
+$('plan-to-inputs').addEventListener('click',()=>{go('inputs');$('plan-input-heading').scrollIntoView({block:'start'});$('plan-input-heading').focus({preventScroll:true})});
+buildPlan();renderPlan();
+
 /* ---------- start ---------- */
 buildForm();buildSens();update();
 go(location.hash.slice(1)||'results');
 })();
-</script>
+      </script>
