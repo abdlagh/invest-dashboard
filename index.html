@@ -216,7 +216,7 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 
 <div id="app" dir="rtl" lang="ar">
 <header class="top"><div class="top-in">
-  <div class="brand"><b>حاسبة الشهادات والشقة</b><span class="release" id="calc-release" data-version="6">نسخة ٦ · لوحة الحسابات</span></div>
+  <div class="brand"><b>حاسبة الشهادات والشقة</b><span class="release" id="calc-release" data-version="7">نسخة ٧ · لوحة الحسابات</span></div>
   <div class="mini" id="mini"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="الأقسام">
     <button role="tab" data-tab="dashboard">الداشبورد</button>
@@ -295,7 +295,9 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
   <h2 class="sec-t" style="margin-top:0">حركة الشهادات</h2>
   <div class="card"><div class="tw" id="schedTbl"></div></div>
   <p class="note" style="margin:0" id="schedNote"></p>
-  <h2 class="sec-t">دفعات الشقة</h2>
+  <h2 class="sec-t">أقساط الشقة لكل السنين</h2>
+  <div class="card"><div class="body"><p class="note" id="apt-year-note"></p><div class="tw" id="aptYearTbl" tabindex="0" aria-label="جدول أقساط الشقة لكل السنين"></div></div></div>
+  <h2 class="sec-t">كل دفعات الشقة بالتفصيل</h2>
   <div class="card"><div class="tw" id="aptTbl"></div></div>
   <h2 class="sec-t">ملخص الشهادات كل سنة</h2>
   <div class="card"><div class="tw" id="yearTbl"></div></div>
@@ -392,9 +394,9 @@ function calc(P){
   if(P.handover>0&&hm==null)issues.push('شهر دفع الاستلام والتشطيب');
   if(H!=null&&P.rent>0&&rs==null&&hm==null&&!issues.length)issues.push('شهر بدء الإيجار');
   const pays=[];
-  if(P.down>0)pays.push({m:0,a:P.down,l:'المقدم'});
-  for(let i=1; i<=(N??0); i++)pays.push({m:P.instEvery*i,a:P.inst,l:'قسط '+i});
-  if(P.handover>0&&hm!=null)pays.push({m:hm,a:P.handover,l:'استلام وتشطيب'});
+  if(P.down>0)pays.push({m:0,a:P.down,l:'المقدم',kind:'down'});
+  for(let i=1; i<=(N??0); i++)pays.push({m:P.instEvery*i,a:P.inst,l:'قسط '+i,kind:'inst'});
+  if(P.handover>0&&hm!=null)pays.push({m:hm,a:P.handover,l:'استلام وتشطيب',kind:'handover'});
   pays.sort((a,b)=>a.m-b.m);
   const totalAll=sum(pays.map(p=>p.a)),P0=P.priceAuto?totalAll:P.priceCustom;
   const missing=issues.length?issues.join('، '):null;
@@ -524,7 +526,23 @@ function renderSens(){
   });
   $('sensNote').textContent=M.saleReady?'تقدر تغيّر أي نسبة في العمود الأول. الصف الأصفر هو الزيادة اللي في المدخلات.':aptHint();
 }
+function renderApartmentYears(){
+  const target=$('aptYearTbl'),payments=M.pays,years=[];
+  $('apt-year-note').textContent='ده جدول الدفعات كامل من أول الخطة لآخر دفعة، حتى لو حددت البيع قبل ما الأقساط تخلص. أي دفعة في الشهر صفر (زي المقدم) داخلة في السنة الأولى. اسحب الجدول يمين وشمال لباقي الأعمدة.'+(M.missing?' الجدول لسه ناقص: '+M.missing+'.':'');
+  if(!payments.length){target.innerHTML='<p class="note">لسه مفيش دفعات في الجدول.</p>';return}
+  const last=payments.at(-1).m,endYear=Math.max(1,Math.ceil(last/12));
+  let i=0,total=0,instTotal=0,instCount=0;
+  for(let year=1;year<=endYear;year++){
+    const from=year===1?0:(year-1)*12+1,to=Math.min(year*12,last);
+    let inst=0,cnt=0,all=0;
+    while(i<payments.length&&payments[i].m<=to){const item=payments[i++];all+=item.a;if(item.kind==='inst'){cnt++;inst+=item.a;}}
+    total+=all;instTotal+=inst;instCount+=cnt;
+    years.push('<tr><th scope="row">سنة '+n(year)+'<small>شهر '+n(from)+' إلى '+n(to)+'</small></th><td>'+n(cnt)+'</td><td>'+n(fmt(inst))+'</td><td>'+n(fmt(all))+'</td><td>'+n(fmt(total))+'</td></tr>');
+  }
+  target.innerHTML='<table class="plan-data"><thead><tr>'+['السنة','عدد الأقساط','الأقساط فقط','كل دفعات السنة','إجمالي تراكمي'].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+years.join('')+'</tbody><tfoot><tr><th scope="row">الإجمالي</th>'+[instCount,instTotal,total,total].map(x=>'<td>'+n(fmt(x))+'</td>').join('')+'</tr></tfoot><caption class="note">المبالغ بالجنيه المصري</caption></table>';
+}
 function renderTables(){
+  renderApartmentYears();
   const p=M.plan;
   $('yearTbl').tabIndex=0;
   $('yearTbl').setAttribute('aria-label','جدول ملخص الشهادات كل سنة');
@@ -812,4 +830,4 @@ buildPlan();
 buildForm();buildSens();update();
 go(location.hash.slice(1)||'dashboard');
 })();
-  </script>
+                                </script>
