@@ -214,9 +214,9 @@ textarea.cp{width:100%;min-height:150px;border:1.5px solid var(--line);backgroun
 .plan-data td,.plan-data thead th{white-space:nowrap}.plan-data tbody th{border-bottom:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:7px 8px;text-align:right;min-width:112px}.plan-data tbody th small{display:block;line-height:1.35;color:var(--muted);margin-top:3px}.plan-data caption{caption-side:bottom;text-align:right;padding:8px}
 </style>
 
-<div id="app" dir="rtl" lang="ar">
+<div id="app" dir="rtl" lang="ar" data-version="8">
 <header class="top"><div class="top-in">
-  <div class="brand"><b>حاسبة الشهادات والشقة</b><span class="release" id="calc-release" data-version="7">نسخة ٧ · لوحة الحسابات</span></div>
+  <div class="brand"><b>حاسبة الشهادات والشقة</b></div>
   <div class="mini" id="mini"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="الأقسام">
     <button role="tab" data-tab="dashboard">الداشبورد</button>
@@ -319,7 +319,7 @@ document.documentElement.dir='rtl';document.documentElement.lang='ar';
 
 /* ---------- defaults ---------- */
 const DEF={
-  saleMonth:null,
+  saleMonth:null, instYears:null,
   down:1200000, inst:160000, instEvery:3, instCount:null,
   handover:380000, handoverMonth:null,
   growth:25, priceAuto:true, priceCustom:3500000,
@@ -331,6 +331,7 @@ const GROUPS=[
   {k:'down',l:'المقدم',u:'جنيه',t:'money'},
   {k:'inst',l:'قيمة القسط',u:'جنيه',t:'money'},
   {k:'instEvery',l:'القسط كل',u:'شهر',t:'int',min:1,max:24},
+  {k:'instYears',l:'مدة تقسيط الشقة',u:'سنة',t:'num',min:0,max:30,nullable:true,h:'مثلاً ٢ أو ٤ سنين. لو كتبت كسر سنة، بيتقرّب لأقرب شهر. لو سيبتها فاضية، اكتب عدد الأقساط بنفسك.'},
   {k:'instCount',l:'عدد الأقساط',u:'قسط',t:'int',min:0,max:400,nullable:true,h:'اكتب صفر لو مفيش أقساط'},
   {k:'handover',l:'استلام وتشطيب',u:'جنيه',t:'money'},
   {k:'handoverMonth',l:'شهر دفع الاستلام والتشطيب',u:'شهر',t:'int',min:0,max:400,nullable:true,h:'من بداية خطة الشقة. اكتب صفر لو الدفع فوري'},
@@ -388,9 +389,10 @@ function irrAnnual(cf){
 function calc(P){
   const H=P.saleMonth,g=P.growth/100,sell=P.sellCost/100;
   const d=m=>Math.pow(1+P.infl/100,m/12);
-  const N=P.inst>0?P.instCount:0,hm=P.handoverMonth,rs=P.rentStart??hm;
+  const explicitTerm=P.instYears!==null, termMonths=explicitTerm?Math.round(P.instYears*12):null;
+  const N=P.inst>0?(explicitTerm?Math.floor(termMonths/P.instEvery):P.instCount):0,hm=P.handoverMonth,rs=P.rentStart??hm;
   const issues=[];
-  if(N==null)issues.push('عدد الأقساط');
+  if(N==null)issues.push('مدة تقسيط الشقة أو عدد الأقساط');
   if(P.handover>0&&hm==null)issues.push('شهر دفع الاستلام والتشطيب');
   if(H!=null&&P.rent>0&&rs==null&&hm==null&&!issues.length)issues.push('شهر بدء الإيجار');
   const pays=[];
@@ -445,7 +447,14 @@ function fillInputs(){
   }));
   syncDisabled()
 }
-function syncDisabled(){$('f_priceCustom').disabled=!!S.priceAuto}
+function syncDisabled(){
+  $('f_priceCustom').disabled=!!S.priceAuto;
+  const byTerm=S.instYears!==null;
+  const count=$('f_instCount');count.disabled=byTerm;
+  count.value=byTerm?String(S.inst>0?Math.floor(Math.round(S.instYears*12)/S.instEvery):0):(S.instCount??'');
+  const label=count.closest('.fld').querySelector('.h');
+  label.textContent=byTerm?'اتحسب من المدة وتكرار الدفع. الأقساط تبدأ بعد أول فترة دفع.':'اكتب صفر لو مفيش أقساط';
+}
 $('form').addEventListener('input',e=>{
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;const f=FMAP[k];
   if(f.t==='bool'){S[k]=el.checked;if(k==='priceAuto')syncDisabled()}
@@ -454,6 +463,7 @@ $('form').addEventListener('input',e=>{
     if(isNaN(x)){if(el.value.trim()===''&&f.nullable)S[k]=null;else if(el.value.trim()!==''&&!/^[-.٫]?$/.test(el.value.trim())){/* ignore invalid */}}
     else{let v=x;if(f.t==='int')v=Math.round(v);if(f.min!=null)v=Math.max(f.min,v);if(f.max!=null)v=Math.min(f.max,v);S[k]=v}
   }
+  if(['instYears','instEvery','inst'].includes(k))syncDisabled();
   schedule()
 });
 $('form').addEventListener('focusout',e=>{
@@ -830,4 +840,4 @@ buildPlan();
 buildForm();buildSens();update();
 go(location.hash.slice(1)||'dashboard');
 })();
-                                </script>
+    </script>
